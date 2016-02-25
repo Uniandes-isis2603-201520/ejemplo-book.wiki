@@ -105,14 +105,15 @@ Luego en la misma carpeta se debe crear un archivo llamado beans.xml”, cuya ex
 3. En la categoría **Context and Dependency Injection** escoger el tipo de archivo **beans.xml (CDI Configuration File)**
 4. Clic en **Finalizar**
 
+> **IMPORTANTE:** Se debe quitar el atributo `bean-discovery-mode="annotated"` del archivo generado por NetBeans, de lo contrario el contenedor no podrá realizar la inyección de dependencias.
+
 El archivo será creado en la misma ubicación que `web.xml` y tendrá la siguiente estructura:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
-       bean-discovery-mode="annotated">
+       xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd">
 </beans>
 ```
 
@@ -621,7 +622,7 @@ En el paquete `co.edu.uniandes.csw.bookstore.persistence` crearemos las clases e
 
 Para obtener el `EntityManager` se usa la anotación `@PersistenceContext`, la cual crea una instancia del mismo a partir del nombre de la unidad de persistencia pasada por parámetro. Este nombre debe empatar con el que asignamos en el archivo `persistence.xml`.
 
-> **IMPORTANTE:** La clase debe estar anotada con `` para que pueda ser inyectada con `@Inject`
+> **IMPORTANTE:** La clase debe estar anotada con `@Stateless` para que pueda ser inyectada con `@Inject`
 
 ```java
 package co.edu.uniandes.csw.bookstore.persistence;
