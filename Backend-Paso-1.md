@@ -1,6 +1,14 @@
 # Tabla de Contenido
-- [Crear Proyecto](#crear-proyecto-padre)
+- [Introducción](#introducción)
+- [Crear proyecto padre](#crear-proyecto-padre)
   - [Agregación de POM](#agregación-de-pom)
+  - [Configuración POM](#configuración-pom)
+- [API RESTful](#api-restful)
+  - [Configuración](#configuración)
+    - [Creación de web.xml](#creación-de-webxml)
+    - [Creación de beans.xml](#creación-de-beansxml)
+    - [Creación de glassfish-resources.xml](#creación-de-glassfish-resourcesxml)
+    - [Configuración servicios REST](#configuración-servicios-rest)
 - [Proyecto Lógica](#bookbasico-logic)
 - [Proyecto Api](#bookbasico-api)
 
@@ -419,7 +427,7 @@ public class BookEntity extends BaseEntity implements Serializable {
 
     // Getters y Setters
 }
-``` 
+```
 
 > **IMPORTANTE**
 > Para poder mapear objetos tipo fecha, JPA necesita que estos atributos se anoten con `@Temporal`, la cual recibe un parámetro tipo `TemporalType` que define si en base de datos se almacena la fecha, la hora, o ambos.
