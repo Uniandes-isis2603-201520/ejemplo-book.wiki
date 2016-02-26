@@ -123,34 +123,85 @@ Para manejar las tareas de persistencia crearemos *beans* que ejecuten estas tar
   - Actualizar un registro
   - Borrar un registro
 
-> La entidad `ReviewEntity` no tendrá *bean* de persistencia, ni implementación alguna de aquí en adelante dado que su ciclo de vida se gestiona desde `BookEntity`.
-
-##### Interface
-En el paquete “api” creamos las nuevas interfaces correspondientes a las nuevas entidades creadas.
-En este caso se agregan nuevos métodos según las diferentes relaciones que tenga la entidad. En el caso de Book se agregan los siguientes métodos:
+Por ejemplo, la clase `EditorialPersistence` quedaría así:
 
 ```java
-public AuthorEntity addAuthor(Long authorId, Long bookId) throws BusinessLogicException;
+package co.edu.uniandes.csw.bookstore.persistence;
+
+import co.edu.uniandes.csw.bookstore.entities.EditorialEntity;
+import java.util.List;
+import javax.ejb.Stateless;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+
+@Stateless
+public class EditorialPersistence {
+
+    @PersistenceContext(unitName = "BookStorePU")
+    protected EntityManager em;
+
+    public EditorialEntity find(Long id) {
+        return em.find(EditorialEntity.class, id);
+    }
+
+    public List<EditorialEntity> findAll() {
+        Query q = em.createQuery("select u from EditorialEntity u");
+        return q.getResultList();
+    }
+
+    public EditorialEntity create(EditorialEntity entity) {
+        em.persist(entity);
+        return entity;
+    }
+
+    public EditorialEntity update(EditorialEntity entity) {
+        return em.merge(entity);
+    }
+
+    public void delete(Long id) {
+        EditorialEntity entity = em.find(EditorialEntity.class, id);
+        em.remove(entity);
+    }
+}
+```
+
+> La entidad `ReviewEntity` no tendrá *bean* de persistencia, ni implementación alguna de aquí en adelante dado que su ciclo de vida se gestiona desde `BookEntity`.
+
+## Interface
+Dado que ahora hay relaciones entre entidades, es necesario incluir en las interfaces, métodos que permitan consultar dichas relaciones, además de crear las interfaces para las nuevas entidades.
+
+En el caso de `IBookLogic`, agregamos los siguientes métodos que permiten consultar la relación con editorial:
+
+```java
+public AuthorEntity addAuthor(Long authorId, Long bookId);
+
 public void removeAuthor(Long authorId, Long bookId);
-public List<AuthorEntity> replaceAuthors(List<AuthorEntity> authors, Long bookId) throws BusinessLogicException;
+
+public List<AuthorEntity> replaceAuthors(List<AuthorEntity> authors, Long bookId);
+
 public List<AuthorEntity> getAuthors(Long bookId);
+
 public AuthorEntity getAuthor(Long bookId, Long authorId);
 ```
-Se puede ver que no se agregan métodos para su otras dos relaciones con Editorial y Review, esto se debe a que Editorial es un solo objeto, y ya viene dentro del objeto Book, en el caso de la lista de Review se considera que este se compone del objeto Book por lo tanto ya viene dentro de este.
 
-##### Lógica
+> Se puede ver que no se agregan métodos para su otras dos relaciones con Editorial y Review, esto se debe a que la relación con  Editorial no es una colección y ya está  incluida dentro del objeto Book. Review no se incluye porque como se mencionó anteriormente, es una relación *composite* y su información ya está incluida en Book.
+
+-------------------------
+
+## Lógica
 En el paquete “ejbs”, crearemos las nuevas clases correspondientes a las nuevas entidades agregadas y que deben implementar su respectivas interfaces para que así los nuevos métodos funciones e interactúen correctamente con la base de datos.
 
 En el siguiente enlace se muestra como debe quedar la clase “BookLogic”.
 
-#### BookBasico Api
-##### DTOs
+# BookBasico Api
+## DTOs
 Se deben crean las nuevas clases en el paquete “dtos” con sus respectivos atributos y sus respectivas relaciones entre las entidades.
 
-##### Converters
+## Converters
 En el paquete “converters” se deben agregar las nuevas clases como se hizo en el paso anterior, con la diferencia que ahora se deben agregar las relaciones a los respectivos métodos.
 
-##### Servicios
+## Servicios
 En el paquete “services” se deben agregar las nuevas clases con sus respectivos métodos como se realizó en el paso anterior, con la diferencia que se deben agregar los nuevos métodos de acuerdo a las relaciones existentes en cada entidad. Por ejemplo:
 ```
 @POST
