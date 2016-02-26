@@ -1,0 +1,156 @@
+# Introducción
+En este paso se implementará tres entidades nuevas con relaciones hacia Book. El diagrama de clases resultante es:
+
+![diagrama de clases](https://www.dropbox.com/s/26b2jxc3z9yatk5/BookBasico.png?dl=1)
+
+# Capa de persistencia
+## Entidades
+Se deben crean las nuevas entidades en el paquete “entities” con sus respectivos atributos y sus respectivas relaciones entre las entidades. Para explicar los nuevos conceptos vamos a realizar el ejemplo con “BookEntity”.
+
+> **IMPORTANTE:** En JPA existe el concepto de **dueño de la relación** para las relaciones bidireccionales. En este tipo de relaciones, una entidad es la dueña de la relación y la otra entidad define la navegación inversa de la misma (a través del atributo `mappedBy` en la anotación, el cual debe tener como valor el nombre del atributo dueño de la relación).
+
+> Cuando la relación es bidireccional y *uno a muchos* únicamente aquella entidad que hace referencia a un elemento de la otra (es decir, la anotada con `@ManyToOne`) puede ser dueña de la relación.
+
+### Relación con Review
+La relación entre **Book** y **Review** es bidireccional de uno a muchos, donde **Book** tiene muchos **Review** y **Review** tiene un **Book**. Esto implica que en ambas entidades debe realizarse la configuración, de manera que se conozcan entre ellas.
+
+Primero debemos crear la entidad `ReviewEntity` incluyendo la referencia a `BookEntity` con la anotación `@ManyToOne`:
+
+```java
+package co.edu.uniandes.csw.bookstore.entities;
+
+import co.edu.uniandes.csw.crud.spi.entity.BaseEntity;
+import java.io.Serializable;
+import javax.persistence.ManyToOne;
+
+public class ReviewEntity extends BaseEntity implements Serializable{
+
+    private String source;
+
+    private String description;
+
+    @ManyToOne
+    private BookEntity book;
+
+    // getters y setters
+}
+```
+
+> Se sabe que `ReviewEntity` es el dueño de la relación con `BookEntity` porque la anotación `@ManyToOne` no tiene (ni podría tener) el parámetro `mappedBy`
+
+Para indicar que **Book** tiene muchos **Review** creamos un atributo de lista de `ReviewEntity` anotada con `@OneToMany`:
+
+```java
+@OneToMany(mappedBy = "book", cascade = CascadeType.ALL, orphanRemoval = true)
+private List<ReviewEntity> reviews;
+```
+
+Los parámetros de la anotación son los siguientes:
+- `mappedBy`: indica que no es una relación nueva, sino que corresponde a una relación ya existente desde `ReviewEntity` y este atributo la hace bidireccional.
+- `cascade`: indica que todas las operaciones realizadas sobre `BookEntity` deben propagarse a los elementos de la relación. Se implementa dado que es una relación **composite**, por lo que el ciclo de vida de `ReviewEntity` está sujeto al de `BookEntity`.
+- `orphanRemoval`: indica que se debe eliminar toda instancia de `ReviewEntity` que no exista en algún `BookEntity`.
+
+### Relación con Author
+La relación entre `AuthorEntity` y `BookEntity`, a diferencia de la anterior, es una relación muchos a muchos (también bidireccional). Además de esto la relación no es *composite*, por lo que se omite el parámetro `cascade`.
+
+```java
+package co.edu.uniandes.csw.bookstore.entities;
+
+import co.edu.uniandes.csw.crud.spi.entity.BaseEntity;
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+import javax.persistence.ManyToMany;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+
+public class AuthorEntity extends BaseEntity implements Serializable {
+
+    @Temporal(TemporalType.DATE)
+    private Date birthDate;
+
+    @ManyToMany(mappedBy = "authors")
+    private List<BookEntity> books;
+
+    // getters y setters
+}
+```
+
+con `mappedBy` le indicamos a JPA que la relación corresponde a la misma definida en el atributo `authors` de `BookEntity`, sin embargo este atributo no existe, por lo que debemos crearlo:
+
+En `BookEntity` se crea una lista de `AuthorEntity` con la anotación `@ManyToMany`:
+
+```java
+@ManyToMany
+private List<AuthorEntity> authors;
+```
+
+### Relación con Editorial
+Finalmente creamos la relación entre `BookEntity` y `EditorialEntity`. Esta relación es similar a la primera, con la excepción de que no es *composite*. Dado que un Book solo puede tener una Editorial se debe crear un objeto de tipo `EditorialEntity` con su respectiva anotación.
+
+```java
+@ManyToOne
+private EditorialEntity editorial;
+```
+
+Este tipo de relación crea en la tabla “BookEntity” una llave foránea hacia “EditorialEntity”. Igualmente se debe crear la clase `EditorialEntity` con la relación inversa:
+
+```java
+package co.edu.uniandes.csw.bookstore.entities;
+
+import co.edu.uniandes.csw.crud.spi.entity.BaseEntity;
+import java.io.Serializable;
+import java.util.List;
+import javax.persistence.OneToMany;
+
+public class EditorialEntity extends BaseEntity implements Serializable{
+
+    @OneToMany(mappedBy = "editorial")
+    private List<BookEntity> books;
+
+    // getters y setters
+}
+
+```
+## Persistencia
+Para la persistencia se debe hacer exactamente lo que se hizo en el anterior paso, solo que con las nuevas entidades.
+
+##### Interface
+En el paquete “api” creamos las nuevas interfaces correspondientes a las nuevas entidades creadas.
+En este caso se agregan nuevos métodos según las diferentes relaciones que tenga la entidad. En el caso de Book se agregan los siguientes métodos:
+
+```
+public AuthorEntity addAuthor(Long authorId, Long bookId) throws BusinessLogicException;
+public void removeAuthor(Long authorId, Long bookId);
+public List<AuthorEntity> replaceAuthors(List<AuthorEntity> authors, Long bookId) throws BusinessLogicException;
+public List<AuthorEntity> getAuthors(Long bookId);
+public AuthorEntity getAuthor(Long bookId, Long authorId);
+```
+Se puede ver que no se agregan métodos para su otras dos relaciones con Editorial y Review, esto se debe a que Editorial es un solo objeto, y ya viene dentro del objeto Book, en el caso de la lista de Review se considera que este se compone del objeto Book por lo tanto ya viene dentro de este.
+
+##### Lógica
+En el paquete “ejbs”, crearemos las nuevas clases correspondientes a las nuevas entidades agregadas y que deben implementar su respectivas interfaces para que así los nuevos métodos funciones e interactúen correctamente con la base de datos.
+
+En el siguiente enlace se muestra como debe quedar la clase “BookLogic”.
+
+#### BookBasico Api
+##### DTOs
+Se deben crean las nuevas clases en el paquete “dtos” con sus respectivos atributos y sus respectivas relaciones entre las entidades.
+
+##### Converters
+En el paquete “converters” se deben agregar las nuevas clases como se hizo en el paso anterior, con la diferencia que ahora se deben agregar las relaciones a los respectivos métodos.
+
+##### Servicios
+En el paquete “services” se deben agregar las nuevas clases con sus respectivos métodos como se realizó en el paso anterior, con la diferencia que se deben agregar los nuevos métodos de acuerdo a las relaciones existentes en cada entidad. Por ejemplo:
+```
+@POST
+    @Path("{bookId: \\d+}/authors/{authorId: \\d+}")
+    public AuthorDTO addAuthor(@PathParam("bookId") Long bookId, @PathParam("authorId") Long authorId) {
+        try {
+            return AuthorConverter.basicEntity2DTO(bookLogic.addAuthor(authorId, bookId));
+        } catch (BusinessLogicException ex) {
+            Logger.getLogger(BookService.class.getName()).log(Level.SEVERE, null, ex);
+            throw new WebApplicationException(ex, 409);
+        }
+    }
+```
