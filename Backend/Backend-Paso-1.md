@@ -21,8 +21,6 @@
 - [Implementación de lógica](#implementación-de-lógica)
   - [Persistencia](#persistencia)
   - [EJBs de lógica](#ejbs-de-lógica)
-- [Proyecto Lógica](#bookbasico-logic)
-- [Proyecto Api](#bookbasico-api)
 
 # Introducción
 En este tutorial haremos la construcción del backend para realizar operaciones CRUD de la entidad **Book**. Al finalizar se tendrá tres proyectos que consisten en:
