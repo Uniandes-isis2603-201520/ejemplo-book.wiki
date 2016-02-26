@@ -113,13 +113,23 @@ public class EditorialEntity extends BaseEntity implements Serializable{
 
 ```
 ## Persistencia
-Para la persistencia se debe hacer exactamente lo que se hizo en el anterior paso, solo que con las nuevas entidades.
+Para manejar las tareas de persistencia crearemos *beans* que ejecuten estas tareas por cada entidad, al igual que la clase `BookPersistence` creada en el paso anterior. Para su implementación tener en cuenta:
+
+- Inyectar el `EntityManager` con la anotación `@PersistenceContext`, asignando el nombre de la unidad de persistencia al parámetro `unitName`.
+- Implementar una función por cada operación *CRUD*:
+  - Obtener un registro a partir de su ID
+  - Listar registros
+  - Crear un registro
+  - Actualizar un registro
+  - Borrar un registro
+
+> La entidad `ReviewEntity` no tendrá *bean* de persistencia, ni implementación alguna de aquí en adelante dado que su ciclo de vida se gestiona desde `BookEntity`.
 
 ##### Interface
 En el paquete “api” creamos las nuevas interfaces correspondientes a las nuevas entidades creadas.
 En este caso se agregan nuevos métodos según las diferentes relaciones que tenga la entidad. En el caso de Book se agregan los siguientes métodos:
 
-```
+```java
 public AuthorEntity addAuthor(Long authorId, Long bookId) throws BusinessLogicException;
 public void removeAuthor(Long authorId, Long bookId);
 public List<AuthorEntity> replaceAuthors(List<AuthorEntity> authors, Long bookId) throws BusinessLogicException;
