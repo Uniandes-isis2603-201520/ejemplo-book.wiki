@@ -51,7 +51,7 @@ El archivo tendrá la siguiente estructura:
 
 ## Configuración servicios REST
 
-Para poder utilizar Jersey, es necesario incluir la dependencia a este en el POM. Esto se hace añadiendo las dependencias al POM del proyecto web:
+Para poder utilizar Jersey (la implementación de JAX-RS), es necesario incluir la dependencia a éste en el POM. Esto se hace añadiendo las dependencias al POM del proyecto web:
 
 - `jersey-bom`: Se añade esta dependencia a `dependencyManagement`, la cual permitirá obtener las dependencias compatibles con la versión especificada.
 - `jersey-container-servlet`: Dependencia de Jersey. En este caso no es necesario definir la versión ya que la dependencia anterior la especifica.
@@ -78,9 +78,9 @@ Para poder utilizar Jersey, es necesario incluir la dependencia a este en el POM
 </dependencies>
 ```
 
-Ahora tenemos acceso al API de Jersey. Ahora para crear servicios REST, es necesario configurar la aplicación de manera que sepa en qué ruta publicarlos. Para esto, es necesario crear una clase con la anotación `@ApplicationPath`. Pero primero debemos crear el paquete donde se almacenará dicha aplicación, el cual será `co.edu.uniandes.csw.bookstore.services`.
+Ahora tenemos acceso al API de Jersey. Ahora para crear servicios REST, es necesario configurar la aplicación de manera que sepa en qué ruta publicarlos. Para esto, es necesario crear un nuevo paquete `co.edu.uniandes.csw.bookstore.services` y dentro de éste, crear una clase Java, la cual llamaremos `RestConfig`. Esta clase tendrá  la anotación `@ApplicationPath`. 
 
-En este paquete creamos una clase Java, la cual llamaremos `RestConfig`. Esta clase será la encargada de:
+Esta clase será la encargada de:
 
 - Definir la ruta donde se exponen los servicios REST.
 - Definir qué servicios exponer
