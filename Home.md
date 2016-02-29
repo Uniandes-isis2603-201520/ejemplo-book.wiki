@@ -7,4 +7,4 @@
 ***
 
 ## Talleres del proyecto book (API Rest y Back-end)
-* [Paso Back 1: API REST y BACK una entidad](Backend Paso 1)
+* [Paso Back 1: API REST y Back-enduna entidad](Backend Paso 1)
