@@ -78,7 +78,9 @@ Para poder utilizar Jersey (la implementación de JAX-RS), es necesario incluir 
 </dependencies>
 ```
 
-Ahora tenemos acceso al API de Jersey. Ahora para crear servicios REST, es necesario configurar la aplicación de manera que sepa en qué ruta publicarlos. Para esto, es necesario crear un nuevo paquete `co.edu.uniandes.csw.bookstore.services` y dentro de éste, crear una clase Java, la cual llamaremos `RestConfig`. Esta clase tendrá  la anotación `@ApplicationPath`. 
+Ahora tenemos acceso al API de Jersey. 
+
+Ahora para crear servicios REST, es necesario configurar la aplicación de manera que sepa en qué ruta publicarlos. Para esto, es necesario crear un nuevo paquete `co.edu.uniandes.csw.bookstore.services` (dentro del forder `src/main/java`) y dentro de etse paquete, crear una clase Java, la cual llamaremos `RestConfig`. Esta clase tendrá  la anotación `@ApplicationPath`. 
 
 Esta clase será la encargada de:
 
@@ -104,7 +106,9 @@ public class RestConfig extends ResourceConfig {
 }
 ```
 [Ir API REST](https://github.com/Uniandes-isis2603-201520/ejemplo-book/wiki/Backend-Paso-1#api-restful)
-## DTOs
+
+## Data Transfer Objects DTOs
+
 Cuando se desarrolla un API REST, es importante diferenciar la representación del recurso de cualquier estructura de datos al interior de la aplicación.
 
 Por ejemplo, en una aplicación financiera podría crearse un servicio que reciba los datos de un préstamo que desea el usuario y el sistema responda las cuotas que debe pagar. Esta es información que no se encuentra en base de datos (sino que es un resultado de un cálculo) y la respuesta tiene una estructura diferente. Por esta razón se crean los DTO, los cuales definen la estructura de los datos a transmitir por el API REST.
