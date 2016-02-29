@@ -4,8 +4,7 @@
 - [API RESTful](#api-restful)
 - [Implementación de API lógica](#implementación-de-api-lógica)
 - [Implementación de lógica](#implementación-de-lógica)
-  - [Persistencia](#persistencia)
-  - [EJBs de lógica](#ejbs-de-lógica)
+
 
 # Introducción
 > **IMPORTANTE:** Este tutorial parte del proyecto construido en el paso 2. Para iniciar el taller por favor tenga en su espacio de trabajo el ejemplo-book la rama paso2. En esa rama tenemos un front-end y a ese proyecto le vamos a agregar el api-rest y el back-end a la entidad _Book _para tener una aplicación completa. 
@@ -665,6 +664,8 @@ public class BookService {
 ```
 
 # Implementación de lógica
+  - [Persistencia](#persistencia)
+  - [EJBs de lógica](#ejbs-de-lógica)
 ## Persistencia
 En el paquete `co.edu.uniandes.csw.bookstore.persistence` crearemos las clases encargadas de realizar las tareas de persistencia, las cuales implementan la funcionalidad para persistir en base de datos a partir de un `EntityManager` de JPA.
 
