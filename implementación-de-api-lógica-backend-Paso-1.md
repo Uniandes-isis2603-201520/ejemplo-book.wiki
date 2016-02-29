@@ -1,0 +1,353 @@
+# Implementación de API lógica backend Paso 1
+
+  - [Creación del proyecto bookstore-logic](#creación-del-proyecto-bookstore-logic)
+  - [Configuración de persistencia](#configuración-de-persistencia)
+  - [Entidades](#entidades)
+  - [Creación de interfaces](#creación-de-interfaces)
+  - [Converters](#converters)
+  - [Inyección de la lógica en API REST](#inyección-de-la-lógica-en-api-rest)
+
+Los pasos anteriores nos permitieron la creación de servicios REST, sin embargo, hasta ahora no realizar ninguna tarea. En este paso crearemos un API que nos permita acceder a los métodos expuestos por la capa lógica.
+
+Para poder definir el API de la lógica es necesario crear las clases que representarán los datos que reciben y envían. Estos datos son entidades de JPA, que representan registros de la base de datos. Una vez creados, definiremos las interfaces que expondrán los métodos de la lógica.
+
+## Creación del proyecto bookstore-logic
+Dado que los servicios deben estar desacoplados de la lógica, crearemos una capa adicional que nos permita definir un API al cual tendrá acceso los servicios REST, independiente de la implementación de estos. Para esto, en Netbeans escogemos la opción de crear un nuevo proyecto, cuya categoría es `Maven`, el tipo de proyecto es `Java Application` y su nombre será `bookstore-logic`. Una vez se cree, lo añadiremos a los módulos del proyecto padre haciendo clic derecho en `Modules` y seleccionando la opción `Add Existing Module...`
+
+> Se puede unir ambos pasos haciendo clic derecho en `Modules` y seleccionando la opción `Create New Module...`
+
+Después de esto, es necesario añadir las dependencias a utilizar en este proyecto:
+
+```xml
+<dependency>
+    <groupId>org.eclipse.persistence</groupId>
+    <artifactId>eclipselink</artifactId>
+    <version>2.6.2</version>
+</dependency>
+<dependency>
+    <groupId>co.edu.uniandes.csw</groupId>
+    <artifactId>crud-utils</artifactId>
+    <version>0.1.3</version>
+</dependency>
+<dependency>
+    <groupId>javax</groupId>
+    <artifactId>javaee-api</artifactId>
+    <version>7.0</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+- `eclipselink`: Implementación de JPA.
+- `javaee-api`: API de Java Enterprise.
+- `crud-utils`: Librería de utilidades de Uniandes.
+
+También es necesario cambiar el archivo POM.xml del proyecto padre para que contenga el nuevo proyecto de lógica:
+
+### Configuración POM del proyecto padre
+
+En el POM padre se debe agregar un repositorio en donde se encuentran diferentes librerías creadas en Uniandes que se usarán en los proyectos. Despues de esto debería quedar con la siguiente estructura:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>co.edu.uniandes.csw.bookstore</groupId>
+    <artifactId>bookstore</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <modules>
+        <module>bookstore-web</module>
+        <module>bookstore-logic</module>
+    </modules>
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+    <repositories>
+        <repository>
+            <id>csw-releases</id>
+            <name>csw releases</name>
+            <url>http://157.253.238.75:8081/content/repositories/releases/</url>
+        </repository>
+    </repositories>
+</project>
+```
+
+## Configuración de persistencia
+
+### Creación de glassfish-resources.xml
+Una aplicación JEE necesita recursos para su funcionamiento como la conexción ala base de datos. Para que Glassfish los pueda crear automáticamente en su despliegue, debemos definirnos en un archivo llamado: `glassfish-resources.xml`. Para la creación de un *pool* de conexiones, se hace mediante el archivo `glassfish-resources.xml`, el cual debe ubicarse en el directorio **WEB-INF**. En nuestro caso, este archivo creará un pool de conexiones y un recurso JNDI para poder accederlo.
+
+Este archivo se debe crear con la siguiente información, que define la configuración para la conexión a base de datos:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE resources PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN" "http://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+<resources>
+    <jdbc-connection-pool name="BookBasico_pool" allow-non-component-callers="false" associate-with-thread="false" connection-creation-retry-attempts="0" connection-creation-retry-interval-in-seconds="10" connection-leak-reclaim="false" connection-leak-timeout-in-seconds="0" connection-validation-method="auto-commit" datasource-classname="org.apache.derby.jdbc.ClientDataSource" fail-all-connections="false" idle-timeout-in-seconds="300" is-connection-validation-required="false" is-isolation-level-guaranteed="true" lazy-connection-association="false" lazy-connection-enlistment="false" match-connections="false" max-connection-usage-count="0" max-pool-size="32" max-wait-time-in-millis="60000" non-transactional-connections="false" pool-resize-quantity="2" res-type="javax.sql.DataSource" statement-timeout-in-seconds="-1" steady-pool-size="8" validate-atmost-once-period-in-seconds="0" wrap-jdbc-objects="false">
+        <property name="serverName" value="localhost"/>
+        <property name="portNumber" value="1527"/>
+        <property name="databaseName" value="BookBasico"/>
+        <property name="User" value="APP"/>
+        <property name="Password" value="APP"/>
+        <property name="driverClass" value="org.apache.derby.jdbc.ClientDriver"/>
+        <property name="createDatabase" value="create"/>
+    </jdbc-connection-pool>
+    <jdbc-resource enabled="true" jndi-name="java:app/jdbc/BookStore" object-type="user" pool-name="BookBasico_pool"/>
+</resources>
+```
+Luego en la misma carpeta se debe crear un archivo llamado “beans.xml”, el cual indica a GlassFish que la aplicación usa EJBs.
+Este archivo debe quedar de la siguiente manera:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://java.sun.com/xml/ns/javaee"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/beans_1_0.xsd">
+</beans>
+```
+### Configuración Persistencia
+Para la implementación de la persistencia se usará JPA (Java Persistence API). Este *framework* permite hacer un mapeo de las tablas de la base de datos a objetos Java, de manera que se puedan manipular fácilmente.
+
+Para configurar JPA, es necesario crear un archivo `persistence.xml` en la carpeta `META-INF` de los recursos. Para esto, se hace clic derecho en el proyecto de lógica y se selecciona `New > Other...`, y en la categoría **XML** elegir la opción **XML Document** con la siguiente configuración:
+
+- El nombre del archivo debe ser `persistence.xml`
+- La ubicación del archivo debe ser `src/main/resources/META-INF`.
+
+Finalmente, incluir en el archivo lo siguiente:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+    <persistence-unit name="BookStorePU" transaction-type="JTA">
+        <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+        <jta-data-source>java:app/jdbc/BookStore</jta-data-source>
+        <properties>
+            <property name="eclipselink.logging.level" value="FINE"/>
+            <property name="eclipselink.ddl-generation" value="create-or-extend-tables"/>
+            <property name="eclipselink.cache.type.default" value="NONE" />
+        </properties>
+    </persistence-unit>
+</persistence>
+```
+
+> En este archivo se define que la conexión a base de datos se hará por un recurso JNDI, el cual se puede definir directamente en el contenedor. De esta manera, la base de datos a usar se puede cambiar en el contenedor sin necesidad de modificar código fuente.
+
+## Entidades
+Las estructuras de datos que manejará el API de la lógica son las entidades. Estas son POJO que permiten realizar un mapeo entre la base de datos y objetos de Java. Para la creación de estas es necesario anotar los POJO con `@Entity`. Con esto, JPA crea la asociación entre las entidades y las tablas de base de datos, facilitando la consulta y modificación de los datos.
+
+Estas entidades las guardaremos en un paquete llamado `co.edu.uniandes.csw.bookstore.entities` en el proyecto `bookstore-logic`. El siguiente es un ejemplo de la entidad `BookEntity`:
+
+```java
+package co.edu.uniandes.csw.bookstore.entities;
+
+import co.edu.uniandes.csw.crud.spi.entity.BaseEntity;
+import java.io.Serializable;
+import java.util.Date;
+import javax.persistence.Entity;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+
+@Entity
+public class BookEntity extends BaseEntity implements Serializable {
+
+    private String isbn;
+    private String image;
+    @Temporal(TemporalType.DATE)
+    private Date publishDate;
+    private String description;
+
+    // Getters y Setters
+}
+```
+
+> **IMPORTANTE**
+> Para poder mapear objetos tipo fecha, JPA necesita que estos atributos se anoten con `@Temporal`, la cual recibe un parámetro tipo `TemporalType` que define si en base de datos se almacena la fecha, la hora, o ambos.
+
+Se puede observar que la clase extiende de `BaseEntity`. Esta es una clase abstracta parte de `crud-utils` que permite heredar los atributos `id` y `name`, al igual que sobreescribe la implementación de los métodos `equals` y `hashcode` para realizar la comparación a través del ID si existe. Se recomienda que todas las entidades hereden de esta clase, ya que ofrece funcionalidad que será usada constantemente en los proyectos.
+
+## Creación de interfaces
+Teniendo las entidades definidas, ya podemos crear las interfaces que expondrán los métodos de la lógica. Para esto, creamos el paquete `co.edu.uniandes.csw.bookstore.api` dentro del proyecto `bookstore-logic`. Dentro de este paquete creamos la interfaz `IBookLogic`.
+
+```java
+package co.edu.uniandes.csw.bookstore.api;
+
+import co.edu.uniandes.csw.bookstore.entities.BookEntity;
+import java.util.List;
+
+public interface IBookLogic {
+
+    public List<BookEntity> getBooks();
+
+    public BookEntity getBook(Long id);
+
+    public BookEntity createBook(BookEntity entity);
+
+    public BookEntity updateBook(BookEntity entity);
+
+    public void deleteBook(Long id);
+}
+```
+
+Los métodos definidos en la interfaz corresponden a operaciones CRUD de listar, consultar, crear, actualizar y borrar respectivamente.
+
+## Converters
+Dada la cantidad de datos que se transmiten en los DTO y su similitud con los Entity, se crean clases llamadas **Converter**. Estas clases son las encargadas de realizar la conversión entre un DTO y un Entity (en ambos sentidos), y contienen métodos con los siguientes prefijos:
+
+* **ref**: Métodos que se usan cuando se transmitirá información como una referencia desde otro, los cuales usualmente son `id` y `name`. Por ejemplo, cuando se carga una instancia de Book y se quiere saber el nombre de la Editorial a la que está asociada, se usa este método para convertir la editorial. De esta manera, se evita la transmisión de datos innecesarios.
+* **basic**: Métodos que se usan dentro de los métodos **list**. Estos realizan la conversión de todos los atributos de la entidad a excepción de las colecciones. Esto con el fin de evitar consultas exhaustivas que contengan toda la base de datos. Además que al listar registros de una entidad no se visualiza sus colecciones.
+* **full**: Métodos que se usan cuando se consulta una instancia específica de una entidad. Estos convierten todos los atributos de una entidad incluyendo las colecciones. Se usas cuando se desea editar una instancia.
+* **list**: Métodos usados para convertir listas de registros. Estos por dentro usan los métodos **basic**.
+
+Los converter se crearán en el proyecto web, en el paquete `co.edu.uniandes.csw.bookstore.converters`. Sin embargo, para teneer acceso a las clases de entidades, es necesario añadir al POM del proyecto web la dependencia al proyecto de lógica:
+
+```xml
+<dependency>
+    <groupId>co.edu.uniandes.csw.bookstore</groupId>
+    <artifactId>bookstore-logic</artifactId>
+    <version>1.0-SNAPSHOT</version>
+</dependency>
+```
+
+Finalmente, la implementación de la clase `BookConverter` queda así:
+
+```java
+package co.edu.uniandes.csw.bookstore.converters;
+
+import co.edu.uniandes.csw.bookstore.dtos.BookDTO;
+import co.edu.uniandes.csw.bookstore.entities.BookEntity;
+import java.util.ArrayList;
+import java.util.List;
+
+public class BookConverter {
+
+    private BookConverter() {
+    }
+
+    public static BookDTO refEntity2DTO(BookEntity entity) {
+        if (entity != null) {
+            BookDTO dto = new BookDTO();
+            dto.setId(entity.getId());
+            dto.setName(entity.getName());
+            dto.setPublishDate(entity.getPublishDate());
+            dto.setIsbn(entity.getIsbn());
+            dto.setImage(entity.getImage());
+            dto.setDescription(entity.getDescription());
+
+            return dto;
+        } else {
+            return null;
+        }
+    }
+
+    public static BookEntity refDTO2Entity(BookDTO dto) {
+        if (dto != null) {
+            BookEntity entity = new BookEntity();
+            entity.setId(dto.getId());
+
+            return entity;
+        } else {
+            return null;
+        }
+    }
+
+    public static BookDTO basicEntity2DTO(BookEntity entity) {
+        if (entity != null) {
+            BookDTO dto = refEntity2DTO(entity);
+
+            return dto;
+        } else {
+            return null;
+        }
+    }
+
+    public static BookEntity basicDTO2Entity(BookDTO dto) {
+        if (dto != null) {
+            BookEntity entity = new BookEntity();
+            entity.setId(dto.getId());
+            entity.setName(dto.getName());
+            entity.setIsbn(dto.getIsbn());
+            entity.setImage(dto.getImage());
+            entity.setPublishDate(dto.getPublishDate());
+            entity.setDescription(dto.getDescription());
+
+            return entity;
+        } else {
+            return null;
+        }
+    }
+
+    public static BookDTO fullEntity2DTO(BookEntity entity) {
+        BookDTO dto = basicEntity2DTO(entity);
+        return dto;
+    }
+
+    public static BookEntity fullDTO2Entity(BookDTO dto) {
+        BookEntity entity = basicDTO2Entity(dto);
+        return entity;
+    }
+
+    public static List<BookDTO> listEntity2DTO(List<BookEntity> entities) {
+        List<BookDTO> dtos = new ArrayList<BookDTO>();
+        if (entities != null) {
+            for (BookEntity entity : entities) {
+                dtos.add(fullEntity2DTO(entity));
+            }
+        }
+        return dtos;
+    }
+
+    public static List<BookEntity> listDTO2Entity(List<BookDTO> dtos) {
+        List<BookEntity> entities = new ArrayList<BookEntity>();
+        if (dtos != null) {
+            for (BookDTO dto : dtos) {
+                entities.add(basicDTO2Entity(dto));
+            }
+        }
+        return entities;
+    }
+}
+```
+
+## Inyección de la lógica en API REST
+Finalmente podemos incluir en los servicios REST la invocación de la lógica. Gracias a la inyección de dependencias de JavaEE, es posible hacer uso de una implementación del API sin necesidad de conocerla. Esto se logra con la anotación `@Inject`. En la clase `BookService` creamos un atributo privado cuyo tipo es `IBookLogic` e incluimos la anotación `@Inject` para que el contenedor se encargue de inicializarlo en ejecución.
+
+```java
+@Inject
+private IBookLogic bookLogic;
+```
+
+Finalmente, haciendo uso de los converter y el API de la lógica, completamos la implementación de los servicios, para que llamen a los métodos de la lógica y devuelvan la información correspondiente:
+
+```java
+public class BookService {
+
+    @Inject
+    private IBookLogic bookLogic;
+
+    @GET
+    public List<BookDTO> getBook() {
+        return BookConverter.listEntity2DTO(bookLogic.getBooks());
+    }
+
+    @GET
+    @Path("{id: \\d+}")
+    public BookDTO getBook(@PathParam("id") Long id) {
+        return BookConverter.basicEntity2DTO(bookLogic.getBook(id));
+    }
+
+    @POST
+    public BookDTO createBook(BookDTO dto) {
+        return BookConverter.basicEntity2DTO(bookLogic.createBook(BookConverter.basicDTO2Entity(dto)));
+    }
+
+    @PUT
+    @Path("{id: \\d+}")
+    public BookDTO updateBook(@PathParam("id") Long id, BookDTO dto) {
+        dto.setId(id); // Se setea el ID ya que el de la URI tiene prioridad sobre el enviado en el cuerpo de la petición
+        return BookConverter.basicEntity2DTO(bookLogic.updateBook(BookConverter.basicDTO2Entity(dto)));
+    }
+
+    @DELETE
+    @Path("{id: \\d+}")
+    public void deleteBook(@PathParam("id") Long id) {
+        bookLogic.deleteBook(id);
+    }
+}
+```
