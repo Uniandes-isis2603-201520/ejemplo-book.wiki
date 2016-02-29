@@ -27,6 +27,8 @@
   - [EJBs de lógica](#ejbs-de-lógica)
 
 # Introducción
+> **IMPORTANTE:** Este tutorial requiere haber completado hasta el paso 2 del tutorial de frontend.
+
 En este tutorial haremos la construcción del backend para realizar operaciones CRUD de la entidad **Book**. Al finalizar se tendrá tres proyectos que consisten en:
 
 - **Proyecto Logic:** Es el proyecto que contendrá la lógica y persitencia de la aplicación.
@@ -34,6 +36,7 @@ En este tutorial haremos la construcción del backend para realizar operaciones 
 - **Proyecto Padre:** Agrupa los dos anteriores, almacenando información común de ellos y permitiendo realizar acciones en ellos en conjunto.
 
 En el transcurso de este tutorial estaremos trabajando ambos proyectos iterativamente, con el fin de dejar claro el propósito de cada componente.
+
 
 # Crear proyecto padre
 Maven ofrece la posibilidad de realizar [herencia][mvn_inheritance] entre proyectos, de manera que de un proyecto tipo POM, otros puedan usar sus propiedades, manejo de dependencias y de plugins, y demás, sin necesidad de redefinirlos.
