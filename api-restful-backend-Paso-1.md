@@ -89,7 +89,8 @@ Esta clase será la encargada de:
 - Definir los filtros a utilizar (como por ejemplo LoggingFilter para mostrar las peticiones en los log) (en este ejemplo no tenemos)
 - Definir los provider a utilizar (Los provider son interceptores que permiten realizar tareas al recibir o responder una petición). Para este ejemplo los providers se explican más adelante. Entre estos están los providers que manejarán las Excepciones. 
 
-En este caso, los servicios que vamos a usar estarán en el mismo paquete que `RestConfig`. Por esta razón debemos registrarlo con Jersey, por lo que la clase quedará implementada de la siguiente manera:
+La clase quedará implementada de la siguiente manera:
+
 ```java
 package co.edu.uniandes.csw.bookstore.services;
 
