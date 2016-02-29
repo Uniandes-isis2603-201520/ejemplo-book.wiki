@@ -1,4 +1,3 @@
-# Tabla de Contenido
 - [Introducción](#introducción)
 - [API RESTful](#api-restful)
 - [Implementación de API lógica](#implementación-de-api-lógica)
