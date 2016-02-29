@@ -38,32 +38,6 @@ Otra característica útil de maven es permitir la creación de proyectos de [ag
 </modules>
 ```
 
-## Configuración POM
-En el POM padre se debe agregar un repositorio en donde se encuentran diferentes librerías creadas en Uniandes que se usarán en los proyectos. Despues de esto debería quedar con la siguiente estructura:
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <modelVersion>4.0.0</modelVersion>
-    <groupId>co.edu.uniandes.csw.bookstore</groupId>
-    <artifactId>bookstore</artifactId>
-    <version>1.0-SNAPSHOT</version>
-    <packaging>pom</packaging>
-    <modules>
-        <module>bookstore-web</module>
-        <module>bookstore-logic</module>
-    </modules>
-    <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
-    <repositories>
-        <repository>
-            <id>csw-releases</id>
-            <name>csw releases</name>
-            <url>http://157.253.238.75:8081/content/repositories/releases/</url>
-        </repository>
-    </repositories>
-</project>
-```
 
 # API RESTful
 
@@ -412,6 +386,36 @@ Después de esto, es necesario añadir las dependencias a utilizar en este proye
 - `eclipselink`: Implementación de JPA.
 - `javaee-api`: API de Java Enterprise.
 - `crud-utils`: Librería de utilidades de Uniandes.
+
+También es necesario cambiar el archivo POM.xml del proyecto padre para que contenga el nuevo proyecto de lógica:
+
+### Configuración POM del proyecto padre
+
+En el POM padre se debe agregar un repositorio en donde se encuentran diferentes librerías creadas en Uniandes que se usarán en los proyectos. Despues de esto debería quedar con la siguiente estructura:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>co.edu.uniandes.csw.bookstore</groupId>
+    <artifactId>bookstore</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <modules>
+        <module>bookstore-web</module>
+        <module>bookstore-logic</module>
+    </modules>
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+    <repositories>
+        <repository>
+            <id>csw-releases</id>
+            <name>csw releases</name>
+            <url>http://157.253.238.75:8081/content/repositories/releases/</url>
+        </repository>
+    </repositories>
+</project>
+```
 
 ## Configuración de persistencia
 Para la implementación de la persistencia se usará JPA (Java Persistence API). Este *framework* permite hacer un mapeo de las tablas de la base de datos a objetos Java, de manera que se puedan manipular fácilmente.
