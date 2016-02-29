@@ -1,9 +1,6 @@
 # API RESTful Backend Paso 1
 
-  - [Configuración](#configuración)
-    - [Creación de web.xml](#creación-de-webxml)
-    - [Creación de beans.xml](#creación-de-beansxml)
-    - [Creación de glassfish-resources.xml](#creación-de-glassfish-resourcesxml)
+  - [Configuración para inyección de dependencias](#configuración)
   - [Configuración servicios REST](#configuración-servicios-rest)
   - [DTOs](#dtos)
   - [Servicios](#servicios)
@@ -16,8 +13,8 @@ Ahora haremos la implementación de los servicios RESTful con JAX-RS utilizando 
 
 > Se debe evitar al máximo incluir lógica de negocio en estos servicios. La lógica de negocio debe implementarse en el proyecto de lógica que crearemos más adelante. En el API RESTful debe tenerse únicamente validaciones correspondientes a la capa web (información de autenticación, autorización, acceso a parámetros de la petición o construcción de la respuesta).
 
-## Configuración
-### Configuración del Pom.xml
+## Configuración  para inyección de dependencias
+### Configuración  del Pom.xml
 
 En el archivo Pom.xml del proyecto web debe agregar la siguiente configuración: 
 ```xml
