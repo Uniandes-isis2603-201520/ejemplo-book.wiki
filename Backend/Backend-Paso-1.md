@@ -3,12 +3,6 @@
 - [Crear proyecto padre](#crear-proyecto-padre)
 - [API RESTful](#api-restful)
 - [Implementación de API lógica](#implementación-de-api-lógica)
-  - [Creación del proyecto bookstore-logic](#creación-del-proyecto-bookstore-logic)
-  - [Configuración de persistencia](#configuración-de-persistencia)
-  - [Entidades](#entidades)
-  - [Creación de interfaces](#creación-de-interfaces)
-  - [Converters](#converters)
-  - [Inyección de la lógica en API REST](#inyección-de-la-lógica-en-api-rest)
 - [Implementación de lógica](#implementación-de-lógica)
   - [Persistencia](#persistencia)
   - [EJBs de lógica](#ejbs-de-lógica)
@@ -73,6 +67,19 @@ En el POM padre se debe agregar un repositorio en donde se encuentran diferentes
 ```
 
 # API RESTful
+
+  - [Configuración](#configuración)
+    - [Creación de web.xml](#creación-de-webxml)
+    - [Creación de beans.xml](#creación-de-beansxml)
+    - [Creación de glassfish-resources.xml](#creación-de-glassfish-resourcesxml)
+  - [Configuración servicios REST](#configuración-servicios-rest)
+  - [DTOs](#dtos)
+  - [Servicios](#servicios)
+  - [Providers](#providers)
+    - [CreatedFilter](#createdfilter)
+    - [EJBExceptionMapper](#ejbexceptionmapper)
+    - [WebApplicationExceptionMapper](#webapplicationexceptionmapper)
+
 Ahora haremos la implementación de los servicios RESTful con Jersey, una implementación de JAX-RS. Estos servicios serán los encargados de recibir peticiones HTTP por parte del frontend, e invocar los métodos de la capa lógica que realicen la tarea requerida.
 
 > Se debe evitar al máximo incluir lógica de negocio en estos servicios. La lógica de negocio debe implementarse en el proyecto de lógica que crearemos más adelante. En el API RESTful debe tenerse únicamente validaciones correspondientes a la capa web (información de autenticación, autorización, acceso a parámetros de la petición o construcción de la respuesta).
@@ -365,6 +372,14 @@ Permite capturar las excepciones de tipo `EJBException` para manipular la respue
 Permite capturar las excepciones de tipo `WebApplicationException` para transformar la respuesta del servidor, la cual ahora lleva en el cuerpo el mensaje de la excepción, manteniendo el código de estado de la misma.
 
 # Implementación de API lógica
+
+  - [Creación del proyecto bookstore-logic](#creación-del-proyecto-bookstore-logic)
+  - [Configuración de persistencia](#configuración-de-persistencia)
+  - [Entidades](#entidades)
+  - [Creación de interfaces](#creación-de-interfaces)
+  - [Converters](#converters)
+  - [Inyección de la lógica en API REST](#inyección-de-la-lógica-en-api-rest)
+
 Los pasos anteriores nos permitieron la creación de servicios REST, sin embargo, hasta ahora no realizar ninguna tarea. En este paso crearemos un API que nos permita acceder a los métodos expuestos por la capa lógica.
 
 Para poder definir el API de la lógica es necesario crear las clases que representarán los datos que reciben y envían. Estos datos son entidades de JPA, que representan registros de la base de datos. Una vez creados, definiremos las interfaces que expondrán los métodos de la lógica.
