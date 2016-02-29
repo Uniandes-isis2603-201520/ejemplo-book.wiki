@@ -48,31 +48,22 @@ Otra característica útil de maven es permitir la creación de proyectos de [ag
     - [EJBExceptionMapper](#ejbexceptionmapper)
     - [WebApplicationExceptionMapper](#webapplicationexceptionmapper)
 
-Ahora haremos la implementación de los servicios RESTful con Jersey, una implementación de JAX-RS. Estos servicios serán los encargados de recibir peticiones HTTP por parte del frontend, e invocar los métodos de la capa lógica que realicen la tarea requerida.
+Ahora haremos la implementación de los servicios RESTful con JAX-RS utilizando una implementación llamada Jersey. Estos servicios serán los encargados de recibir peticiones HTTP por parte del frontend, e invocar los métodos de la capa lógica que realicen la tarea requerida.
 
 > Se debe evitar al máximo incluir lógica de negocio en estos servicios. La lógica de negocio debe implementarse en el proyecto de lógica que crearemos más adelante. En el API RESTful debe tenerse únicamente validaciones correspondientes a la capa web (información de autenticación, autorización, acceso a parámetros de la petición o construcción de la respuesta).
 
 ## Configuración
-### Creación de web.xml
-`web.xml` es un descriptor de despliegue que permite definir cómo se mapea las URL a los servlet. Para crearlo, basta con:
+### Configuración del Pom.xml
 
- 1.  Hacer **clic derecho** sobre el proyecto web.
- 2. Seleccionar la opción `New > Other...`
- 3. En la categoría **Web** escoger el tipo de archivo **Standard Deployment Descriptor**
- 4. Clic en **Finalizar**
-
-Esto creará un archivo en la ruta `src/main/webapp/WEB-INF/web.xml` con el siguiente contenido:
-
+En el archivo Pom.xml del proyecto web debe agregar la siguiente configuración: 
 ```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
-         version="3.1">
-    <session-config>
-        <session-timeout>30</session-timeout>
-    </session-config>
-</web-app>
+           <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
+            </plugin>
 ```
 
 ### Creación de beans.xml
@@ -83,15 +74,16 @@ Luego en la misma carpeta se debe crear un archivo llamado beans.xml”, cuya ex
 3. En la categoría **Context and Dependency Injection** escoger el tipo de archivo **beans.xml (CDI Configuration File)**
 4. Clic en **Finalizar**
 
-> **IMPORTANTE:** Se debe quitar el atributo `bean-discovery-mode="annotated"` del archivo generado por NetBeans, de lo contrario el contenedor no podrá realizar la inyección de dependencias.
+> **IMPORTANTE:** Se debe cambiar el valor del atributo `bean-discovery-mode` por "all" del archivo _beans.xml_ generado por NetBeans, de lo contrario el contenedor no podrá realizar la inyección de dependencias.
 
-El archivo será creado en la misma ubicación que `web.xml` y tendrá la siguiente estructura:
+El archivo tendrá la siguiente estructura:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd">
+       xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
+       bean-discovery-mode="all">
 </beans>
 ```
 
@@ -179,7 +171,7 @@ public class RestConfig extends ResourceConfig {
     }
 }
 ```
-
+[Ir API REST](https://github.com/Uniandes-isis2603-201520/ejemplo-book/wiki/Backend-Paso-1#api-restful)
 ## DTOs
 Cuando se desarrolla un API REST, es importante diferenciar la representación del recurso de cualquier estructura de datos al interior de la aplicación.
 
