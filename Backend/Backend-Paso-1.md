@@ -11,6 +11,10 @@
   - [Configuración servicios REST](#configuración-servicios-rest)
   - [DTOs](#dtos)
   - [Servicios](#servicios)
+  - [Providers](#providers)
+    - [CreatedFilter](#createdfilter)
+    - [EJBExceptionMapper](#ejbexceptionmapper)
+    - [WebApplicationExceptionMapper](#webapplicationexceptionmapper)
 - [Implementación de API lógica](#implementación-de-api-lógica)
   - [Creación del proyecto bookstore-logic](#creación-del-proyecto-bookstore-logic)
   - [Configuración de persistencia](#configuración-de-persistencia)
@@ -215,6 +219,7 @@ public class RestConfig extends ResourceConfig {
 
     public RestConfig() {
         packages("co.edu.uniandes.csw.bookstore.services");
+        packages("co.edu.uniandes.csw.bookstore.providers");
     }
 }
 ```
@@ -348,6 +353,35 @@ Adicionalmente, Jersey provee otras anotaciones que mapean métodos HTTP a méto
 ```
 
 > El método recibe un DTO que, como se mencionó anteriormente, puede serializarse y deserializarse gracias a JAX-B
+
+## Providers
+Hay ocasiones en las que necesitamos realizar tareas que apliquen para todas las peticiones (o un subconjunto de estas) y no queremos repetir la implementación en cada recurso. Para estos escenarios Jersey provee los **Provider**. Estos permiten crear "filtros" para los recursos REST, de manera que podamos modificar la solicitud o la respuesta. Existen dos tipos de Provider:
+
+- **Filter:** Permite modificar la solicitud o la respuesta. Estos deben implementar la interfaz `ContainerRequestFilter` o `ContainerResponseFilter`.
+- **ExceptionMapper:** Permite capturar una excepción y modificar la respuesta cuando esto suceda. Estos deben implementar la interfaz `ExceptionMapper<T>`, donde T es la excepción a capturar.
+
+> **IMPORTANTE:** Jersey ofrece la opción de *NameBinding*, lo cual permite que los provider solo se ejecuten para ciertos recursos. Esto se logra creando una anotación que debe estar tanto en el provider como en el recurso en el cual debe aplicarse. En caso de haber varias anotaciones, se requiere que el recurso que necesite su aplicación tenga al menos todas las que tiene el provider. Para mayor información ver la [documentación](https://jersey.java.net/documentation/latest/filters-and-interceptors.html#d0e9988)
+>
+> La siguiente anotación se implementa con este propósito:
+>
+> ```java
+> package co.edu.uniandes.csw.bookstore.providers;
+>
+> import java.lang.annotation.Retention;
+> import java.lang.annotation.RetentionPolicy;
+> import javax.ws.rs.NameBinding;
+>
+> @NameBinding
+> @Retention(RetentionPolicy.RUNTIME)
+> public @interface StatusCreated {}
+> ```
+
+### CreatedFilter
+Este filtro permite cambiar el estado de la respuesta del servidor de `200` a `201`. Se aplica solo para peticiones POST que crean registros en base de datos. Los recursos que requieran su aplicación deben estar anotados con `@StatusCreated`.
+### EJBExceptionMapper
+Permite capturar las excepciones de tipo `EJBException` para manipular la respuesta del servidor. La respuesta se transforma a `Error 500` y se envía como cuerpo del mensaje la causa inicial de la excepción.
+### WebApplicationExceptionMapper
+Permite capturar las excepciones de tipo `WebApplicationException` para transformar la respuesta del servidor, la cual ahora lleva en el cuerpo el mensaje de la excepción, manteniendo el código de estado de la misma.
 
 # Implementación de API lógica
 Los pasos anteriores nos permitieron la creación de servicios REST, sin embargo, hasta ahora no realizar ninguna tarea. En este paso crearemos un API que nos permita acceder a los métodos expuestos por la capa lógica.
