@@ -108,6 +108,37 @@ En el POM padre se debe agregar un repositorio en donde se encuentran diferentes
 ```
 
 ## Configuración de persistencia
+
+### Creación de glassfish-resources.xml
+Una aplicación JEE necesita recursos para su funcionamiento como la conexción ala base de datos. Para que Glassfish los pueda crear automáticamente en su despliegue, debemos definirnos en un archivo llamado: `glassfish-resources.xml`. Para la creación de un *pool* de conexiones, se hace mediante el archivo `glassfish-resources.xml`, el cual debe ubicarse en el directorio **WEB-INF**. En nuestro caso, este archivo creará un pool de conexiones y un recurso JNDI para poder accederlo.
+
+Este archivo se debe crear con la siguiente información, que define la configuración para la conexión a base de datos:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE resources PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN" "http://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+<resources>
+    <jdbc-connection-pool name="BookBasico_pool" allow-non-component-callers="false" associate-with-thread="false" connection-creation-retry-attempts="0" connection-creation-retry-interval-in-seconds="10" connection-leak-reclaim="false" connection-leak-timeout-in-seconds="0" connection-validation-method="auto-commit" datasource-classname="org.apache.derby.jdbc.ClientDataSource" fail-all-connections="false" idle-timeout-in-seconds="300" is-connection-validation-required="false" is-isolation-level-guaranteed="true" lazy-connection-association="false" lazy-connection-enlistment="false" match-connections="false" max-connection-usage-count="0" max-pool-size="32" max-wait-time-in-millis="60000" non-transactional-connections="false" pool-resize-quantity="2" res-type="javax.sql.DataSource" statement-timeout-in-seconds="-1" steady-pool-size="8" validate-atmost-once-period-in-seconds="0" wrap-jdbc-objects="false">
+        <property name="serverName" value="localhost"/>
+        <property name="portNumber" value="1527"/>
+        <property name="databaseName" value="BookBasico"/>
+        <property name="User" value="APP"/>
+        <property name="Password" value="APP"/>
+        <property name="driverClass" value="org.apache.derby.jdbc.ClientDriver"/>
+        <property name="createDatabase" value="create"/>
+    </jdbc-connection-pool>
+    <jdbc-resource enabled="true" jndi-name="java:app/jdbc/BookStore" object-type="user" pool-name="BookBasico_pool"/>
+</resources>
+```
+Luego en la misma carpeta se debe crear un archivo llamado “beans.xml”, el cual indica a GlassFish que la aplicación usa EJBs.
+Este archivo debe quedar de la siguiente manera:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://java.sun.com/xml/ns/javaee"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/beans_1_0.xsd">
+</beans>
+```
+### Configuración Persistencia
 Para la implementación de la persistencia se usará JPA (Java Persistence API). Este *framework* permite hacer un mapeo de las tablas de la base de datos a objetos Java, de manera que se puedan manipular fácilmente.
 
 Para configurar JPA, es necesario crear un archivo `persistence.xml` en la carpeta `META-INF` de los recursos. Para esto, se hace clic derecho en el proyecto de lógica y se selecciona `New > Other...`, y en la categoría **XML** elegir la opción **XML Document** con la siguiente configuración:
