@@ -42,29 +42,21 @@ Maven ofrece la posibilidad de realizar [herencia][mvn_inheritance] entre proyec
 
 En este taller, tenemos la necesidad de crear un proyecto independiente para la capa lógica, el cual tiene algunos elementos en común con el proyecto web. Para asegurar la mantenibilidad de estos aspectos comunes haremos uso de la herencia de POM, creando un proyecto que contenga estos elementos y del cual se pueda heredar.
 
-Para esto, se debe crear un proyecto tipo _Maven/POM Project_ llamado **BookStore**, y el mismo `GroupId` que el proyecto web. Verifique que la carpeta destino de su proyecto quede donde está el proyecto web paso2.
+Para esto, se debe crear un proyecto tipo _Maven/POM Project_ llamado **BookStore** con el mismo `GroupId` que el proyecto web. Verifique que la carpeta destino de su proyecto nuevo quede donde está el proyecto web paso2.
 
-> Netbeans no permite crear un proyecto sin la carpeta que lo contiene, sin embargo, necesitamos que el archivo `pom.xml` del proyecto padre se encuentre justo al lado de la carpeta que contiene al proyecto web. Para lograr esto, es necesario mover dicho archivo desde el gestor de archivos de su sistema operativo.
->
-> ```
-|   pom.xml
-|
-\---bookstore-web
-   |   pom.xml
-> ```
 
 ## Agregación de POM
 Otra característica útil de maven es permitir la creación de proyectos de [agregación o multimódulo][mvn_aggregation]. Esta característica permite agrupar diferentes proyectos para ejecutar acciones sobre todos los módulos a partir de un único proyecto agrupador. De esta manera, se puede ejecutar tareas como `clean and build` para todos los proyectos automáticamente.
 
-Para configurar la agregación, es necesario añadir al POM padre los proyectos a agrupar, usando las anotaciones `<modules>` y `<module>`:
+
+
+> Para configurar la agregación, es necesario añadir al POM padre los proyectos a agrupar. Esto se puede hacerse desde la interfaz gráfica de NetBeans haciendo clic derecho sobre la carpeta **Modules** y seleccionando la opción `Add Existing Module...` y seleccionando el proyecto web.  Verifique que en el archivo Pom.xml quedó:
 
 ```xml
 <modules>
-    <module>bookstore-web</module>
+    <module>../bookstore-web</module>
 </modules>
 ```
-
-> Esto también puede hacerse desde la interfaz gráfica de NetBeans haciendo clic derecho sobre la carpeta **Modules** y seleccionando la opción `Add Existing Module...`
 
 ## Configuración POM
 En el POM padre se debe agregar un repositorio en donde se encuentran diferentes librerías creadas en Uniandes que se usarán en los proyectos. Despues de esto debería quedar con la siguiente estructura:
