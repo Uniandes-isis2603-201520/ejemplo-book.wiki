@@ -84,10 +84,10 @@ Ahora para crear servicios REST, es necesario configurar la aplicación de maner
 
 Esta clase será la encargada de:
 
-- Definir la ruta donde se exponen los servicios REST.
-- Definir qué servicios exponer
-- Definir los filtros a usar (como por ejemplo LoggingFilter para mostrar las peticiones en los log)
-- Definir los provider a usar (Los provider son interceptores que permiten realizar tareas al recibir o responder una petición)
+- Definir la ruta donde se exponen los servicios REST. En este caso la ruta será `bookstore-web/api`
+- Definir qué servicios exponer: serán todos los servicios que se encuentren en el paquete  `co.edu.uniandes.csw.bookstore.services`
+- Definir los filtros a utilizar (como por ejemplo LoggingFilter para mostrar las peticiones en los log) (en este ejemplo no tenemos)
+- Definir los provider a utilizar (Los provider son interceptores que permiten realizar tareas al recibir o responder una petición). Para este ejemplo los providers se explican más adelante. Entre estos están los providers que manejarán las Excepciones. 
 
 En este caso, los servicios que vamos a usar estarán en el mismo paquete que `RestConfig`. Por esta razón debemos registrarlo con Jersey, por lo que la clase quedará implementada de la siguiente manera:
 ```java
