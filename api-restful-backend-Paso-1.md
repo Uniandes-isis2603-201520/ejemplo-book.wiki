@@ -1,6 +1,4 @@
-## API RESTful Backend Paso 1
-
-# API RESTful
+# API RESTful Backend Paso 1
 
   - [Configuración](#configuración)
     - [Creación de web.xml](#creación-de-webxml)
