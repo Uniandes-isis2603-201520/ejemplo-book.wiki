@@ -114,7 +114,7 @@ Cuando se desarrolla un API REST, es importante diferenciar la representación d
 
 Por ejemplo, en una aplicación financiera podría crearse un servicio que reciba los datos de un préstamo que desea el usuario y el sistema responda las cuotas que debe pagar. Esta es información que no se encuentra en base de datos (sino que es un resultado de un cálculo) y la respuesta tiene una estructura diferente. Por esta razón se crean los DTO, los cuales definen la estructura de los datos a transmitir por el API REST.
 
-En esta implementación, los DTO son POJO anotados con `@XmlRootElement` de JAX-B. Esta anotación permite serializar y deserializar los POJO a XML o JSON. Por ejemplo:
+En esta implementación, los DTO son POJO (Plain Old Java Object). Estas clases deben tener la anotación `@XmlRootElement` para que estos puedan ser serializados y transmitidos por la red utilizando una librería llamada JAX-B que viene con Jersey.  Esta anotación permite serializar y deserializar los POJO a XML o a JSON. Para crear el DTO correspondiente con Book, se debe crear primero el paquete `co.edu.uniandes.csw.bookstore.dtos` y dentro de este la clase `BookDTO`. Esta clase debe contener los atributos que tendrán los objetos que se transmitirán por la red en formato JSON. A continuación la clase completa: 
 
 ```java
 package co.edu.uniandes.csw.bookstore.dtos;
@@ -183,7 +183,7 @@ public class BookDTO {
 ```
 
 ## Servicios
-Ahora creamos la clase `BookService` en el mismo paquete que la clase `RestConfig`, en esta clase se expondrán todos los servicios de **Book**.
+Ahora creamos la clase `BookResource` en el mismo paquete que la clase `RestConfig`, en esta clase se expondrán todos los servicios de **Book**.
 La clase deberá tener las siguientes anotaciones:
 
 ```java
@@ -197,7 +197,7 @@ import javax.ws.rs.core.MediaType;
 @Path("books")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-public class BookService {
+public class BookResource{
 
 }
 ```
