@@ -224,24 +224,28 @@ public List<BookEntity> replaceBooks(Long authorId, List<BookEntity> list) {
 }
 ```
 
-# BookBasico Api
+# API REST
 ## DTOs
-Se deben crean las nuevas clases en el paquete “dtos” con sus respectivos atributos y sus respectivas relaciones entre las entidades.
+Como vimos en el paso 1, para poder serializar en formato JSON los datos de las entidades, es necesario crear DTO para cada una de estas. Este proceso es similar al del paso anterior, con la única diferencia que ahora incluiremos las relaciones. Para esto basta con incluir un atributo por cada relación, cuyo tipo sea la clase DTO de la entidad deseada, y si es una colección, una lista de dicha clase:
+
+```java
+
+```
 
 ## Converters
 En el paquete “converters” se deben agregar las nuevas clases como se hizo en el paso anterior, con la diferencia que ahora se deben agregar las relaciones a los respectivos métodos.
 
 ## Servicios
 En el paquete “services” se deben agregar las nuevas clases con sus respectivos métodos como se realizó en el paso anterior, con la diferencia que se deben agregar los nuevos métodos de acuerdo a las relaciones existentes en cada entidad. Por ejemplo:
-```
+```java
 @POST
-    @Path("{bookId: \\d+}/authors/{authorId: \\d+}")
-    public AuthorDTO addAuthor(@PathParam("bookId") Long bookId, @PathParam("authorId") Long authorId) {
-        try {
-            return AuthorConverter.basicEntity2DTO(bookLogic.addAuthor(authorId, bookId));
-        } catch (BusinessLogicException ex) {
-            Logger.getLogger(BookService.class.getName()).log(Level.SEVERE, null, ex);
-            throw new WebApplicationException(ex, 409);
-        }
+@Path("{bookId: \\d+}/authors/{authorId: \\d+}")
+public AuthorDTO addAuthor(@PathParam("bookId") Long bookId, @PathParam("authorId") Long authorId) {
+    try {
+        return AuthorConverter.basicEntity2DTO(bookLogic.addAuthor(authorId, bookId));
+    } catch (BusinessLogicException ex) {
+        Logger.getLogger(BookService.class.getName()).log(Level.SEVERE, null, ex);
+        throw new WebApplicationException(ex, 409);
     }
+}
 ```
