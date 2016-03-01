@@ -187,12 +187,42 @@ public AuthorEntity getAuthor(Long bookId, Long authorId);
 
 > Se puede ver que no se agregan métodos para su otras dos relaciones con Editorial y Review, esto se debe a que la relación con  Editorial no es una colección y ya está  incluida dentro del objeto Book. Review no se incluye porque como se mencionó anteriormente, es una relación *composite* y su información ya está incluida en Book.
 
--------------------------
+Se debe realizar este ejercicio con todas las entidades y sus relaciones **Uno a muchos** o **Muchos a muchos**.
 
 ## Lógica
-En el paquete “ejbs”, crearemos las nuevas clases correspondientes a las nuevas entidades agregadas y que deben implementar su respectivas interfaces para que así los nuevos métodos funciones e interactúen correctamente con la base de datos.
+Una vez definidos los nuevos métodos para administrar las relaciones, debemos crear la lógica de los métodos en los EJB que implementan las interfaces.
 
-En el siguiente enlace se muestra como debe quedar la clase “BookLogic”.
+> **Importante tener en cuenta quién es el dueño de la relación** para la implementación de la lógica. JPA solo tiene en cuenta los cambios realizados al dueño de la relación. Por ejemplo, la implementación en `BookLogic` para el método `replaceAuthors` es sencilla, ya que basta con remplazar la lista asignada por una lista nueva:
+
+```java
+@Override
+public List<AuthorEntity> replaceAuthors(Long bookId, List<AuthorEntity> list) {
+    BookEntity bookEntity = persistence.find(bookId);
+    bookEntity.setAuthors(list);
+    return bookEntity.getAuthors();
+}
+```
+
+Sin embargo, el método `replaceBooks` en `AuthorEntity` (que realiza la misma tarea para el inverso de la relación) debe recorrer la lista de nuevos *book*, y validar uno por uno si debe añadir o quitar el *author* actual del libro que se está iterando:
+
+```java
+@Override
+public List<BookEntity> replaceBooks(Long authorId, List<BookEntity> list) {
+    AuthorEntity authorEntity = persistence.find(authorId);
+    List<BookEntity> bookList = bookLogic.getBooks();
+    for (BookEntity book : bookList) {
+        if (list.contains(book)) {
+            if (!book.getAuthors().contains(authorEntity)) {
+                bookLogic.addAuthors(book.getId(), authorId);
+            }
+        } else {
+            bookLogic.removeAuthors(book.getId(), authorId);
+        }
+    }
+    authorEntity.setBooks(list);
+    return authorEntity.getBooks();
+}
+```
 
 # BookBasico Api
 ## DTOs
