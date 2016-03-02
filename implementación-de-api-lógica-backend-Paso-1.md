@@ -194,6 +194,7 @@ Dada la cantidad de datos que se transmiten en los DTO y su similitud con los En
 * **basic**: Métodos que se usan dentro de los métodos **list**. Estos realizan la conversión de todos los atributos de la entidad a excepción de las colecciones. Esto con el fin de evitar consultas exhaustivas que contengan toda la base de datos. Además que al listar registros de una entidad no se visualiza sus colecciones.
 * **full**: Métodos que se usan cuando se consulta una instancia específica de una entidad. Estos convierten todos los atributos de una entidad incluyendo las colecciones. Se usas cuando se desea editar una instancia.
 * **list**: Métodos usados para convertir listas de registros. Estos por dentro usan los métodos **basic**.
+* **child**: Métodos para convertir DTO a entidades cuando son hijas de una relación *composite*.
 
 Los converter se crearán en el proyecto web, en el paquete `co.edu.uniandes.csw.bookstore.converters`. Sin embargo, para teneer acceso a las clases de entidades, es necesario añadir al POM del proyecto web la dependencia al proyecto de lógica:
 

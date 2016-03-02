@@ -192,9 +192,11 @@ Se debe realizar este ejercicio con todas las entidades y sus relaciones **Uno a
 ## Lógica
 Una vez definidos los nuevos métodos para administrar las relaciones, debemos crear la lógica de los métodos en los EJB que implementan las interfaces.
 
-> **Importante tener en cuenta quién es el dueño de la relación** para la implementación de la lógica. JPA solo tiene en cuenta los cambios realizados al dueño de la relación. Por ejemplo, la implementación en `BookLogic` para el método `replaceAuthors` es sencilla, ya que basta con remplazar la lista asignada por una lista nueva:
+> **Importante tener en cuenta quién es el dueño de la relación** para la implementación de la lógica. JPA solo tiene en cuenta los cambios realizados al dueño de la relación.
 
-```java
+> Por ejemplo, la implementación en `BookLogic` para el método `replaceAuthors` es sencilla, ya que basta con remplazar la lista asignada por una lista nueva:
+
+> ```java
 @Override
 public List<AuthorEntity> replaceAuthors(Long bookId, List<AuthorEntity> list) {
     BookEntity bookEntity = persistence.find(bookId);
@@ -203,9 +205,9 @@ public List<AuthorEntity> replaceAuthors(Long bookId, List<AuthorEntity> list) {
 }
 ```
 
-Sin embargo, el método `replaceBooks` en `AuthorEntity` (que realiza la misma tarea para el inverso de la relación) debe recorrer la lista de nuevos *book*, y validar uno por uno si debe añadir o quitar el *author* actual del libro que se está iterando:
+> Sin embargo, el método `replaceBooks` en `AuthorEntity` (que realiza la misma tarea para el inverso de la relación) debe recorrer la lista de nuevos *book*, y validar uno por uno si debe añadir o quitar el *author* actual del libro que se está iterando:
 
-```java
+> ```java
 @Override
 public List<BookEntity> replaceBooks(Long authorId, List<BookEntity> list) {
     AuthorEntity authorEntity = persistence.find(authorId);
@@ -226,10 +228,83 @@ public List<BookEntity> replaceBooks(Long authorId, List<BookEntity> list) {
 
 # API REST
 ## DTOs
-Como vimos en el paso 1, para poder serializar en formato JSON los datos de las entidades, es necesario crear DTO para cada una de estas. Este proceso es similar al del paso anterior, con la única diferencia que ahora incluiremos las relaciones. Para esto basta con incluir un atributo por cada relación, cuyo tipo sea la clase DTO de la entidad deseada, y si es una colección, una lista de dicha clase:
+Como vimos en el paso 1, para poder serializar en formato JSON los datos de las entidades, es necesario crear DTO para cada una de estas. Este proceso es similar al del paso anterior, con la única diferencia que ahora incluiremos las relaciones. Para esto basta con incluir un atributo por cada relación, cuyo tipo sea la clase DTO de la entidad deseada, y si es una colección, una lista de dicha clase.
+
+> Recordar que las clases DTO deben estar anotadas con `@XmlRootElement`
+
+Por ejemplo, en la clase `BookDTO` agregamos las relaciones a las demás clases de la siguiente manera:
 
 ```java
+private EditorialDTO editorial;
 
+// Las siguientes colecciones se inicializar para que nunca sean nulas
+private List<AuthorDTO> authors = new ArrayList<>();
+private List<ReviewDTO> reviews = new ArrayList<>();
+```
+
+### Configuración de fechas en DTOs
+JAX-B no tiene implementado un método para serializar y deserializar fechas (específicamente `java.util.Date`. Por esta razón, es necesario implementar un *adapter* que le indique cómo hacer esta tarea.
+
+Primero debemos crear una clase que herede de `XmlAdapter<String, Date>` y sobreescribir los métodos `marshall` y `unmarshall`, los cuales se encargar de serializar y deserializar respectivamente. Dentro de cada uno de estos métodos debemos incluir la lógica para realizar la conversión entre los dos tipos.
+
+> En el siguiente ejemplo se usa `ThreadLocal` ya que `SimpleDateFormat` no es *thread-safe*. La clase `DateAdapter` se crea en el paquete `co.edu.uniandes.csw.bookstore.adapters`:
+
+```java
+package co.edu.uniandes.csw.bookstore.adapters;
+
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import javax.xml.bind.annotation.adapters.XmlAdapter;
+
+public class DateAdapter extends XmlAdapter<String, Date> {
+
+    /**
+     * Thread safe {@link DateFormat}.
+     */
+    private static final ThreadLocal<DateFormat> DATE_FORMAT_TL = new ThreadLocal<DateFormat>() {
+
+        @Override
+        protected DateFormat initialValue() {
+            return new SimpleDateFormat("yyyy-MM-dd");
+        }
+    };
+
+    @Override
+    public Date unmarshal(String v) throws Exception {
+        return DATE_FORMAT_TL.get().parse(v);
+    }
+
+    @Override
+    public String marshal(Date v) throws Exception {
+        if (v == null) {
+            return null;
+        }
+        return DATE_FORMAT_TL.get().format(v);
+    }
+}
+```
+
+Después de esto, debemos indicar a JAX-B que debe usar dicho adaptador para poder manejar fechas con la anotación `@XmlJavaTypeAdapter`. Existe dos maneras de usar esta anotación:
+
+- En cada atributo en el que se desee aplicar el *adapter*
+- En el paquete que contiene los DTO, con lo cual se aplica a todos los atributos de POJO que estén anotados con `@XmlJavaTypeAdapter` y `java.util.Date`.
+
+En nuestro caso, aplicaremos la anotación en el paquete. Para esto, se debe crear un **Archivo de información de paquete**:
+
+1. Hacer clic derecho en el paquete `co.edu.uniandes.csw.bookstore.dtos`
+2. Seleccionar `New > Other...`
+3. En la categoría **Java** seleccionar el tipo **Java Package Info**
+4. Seleccionar `Next` y luego `Finish`
+5. Finalmente, añadir la anotación `@XmlJavaTypeAdapter` con `value = DateAdapter.class` y `type = Date.class`
+
+```java
+@XmlJavaTypeAdapter(value = DateAdapter.class, type = Date.class)
+package co.edu.uniandes.csw.bookstore.dtos;
+
+import co.edu.uniandes.csw.bookstore.adapters.DateAdapter;
+import java.util.Date;
+import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 ```
 
 ## Converters
