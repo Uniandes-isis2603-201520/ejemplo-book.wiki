@@ -308,19 +308,44 @@ import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 ```
 
 ## Converters
-En el paquete “converters” se deben agregar las nuevas clases como se hizo en el paso anterior, con la diferencia que ahora se deben agregar las relaciones a los respectivos métodos.
+En el paquete `converters` se deben agregar las nuevas clases como se hizo en el paso anterior, con la diferencia que ahora se deben agregar las relaciones a los respectivos métodos. Para convertir DTO de otras entidades se debe usar su respectivo *converter*. Por ejemplo, este sería el método para convertir todo un BookDTO a un BookEntity:
+
+```java
+private static BookEntity basicDTO2Entity(BookDTO dto) {
+    if (dto != null) {
+        BookEntity entity = new BookEntity();
+        entity.setId(dto.getId());
+        entity.setName(dto.getName());
+        entity.setDescription(dto.getDescription());
+        entity.setIsbn(dto.getIsbn());
+        entity.setImage(dto.getImage());
+        entity.setEditorial(EditorialConverter.refDTO2Entity(dto.getEditorial()));
+
+        return entity;
+    } else {
+        return null;
+    }
+}
+
+public static BookEntity fullDTO2Entity(BookDTO dto) {
+    if (dto != null) {
+        BookEntity entity = basicDTO2Entity(dto);
+        entity.setAuthors(AuthorConverter.listDTO2Entity(dto.getAuthors()));
+        entity.setReviews(ReviewConverter.childListDTO2Entity(dto.getReviews(), entity));
+        return entity;
+    } else {
+        return null;
+    }
+}
+```
 
 ## Servicios
-En el paquete “services” se deben agregar las nuevas clases con sus respectivos métodos como se realizó en el paso anterior, con la diferencia que se deben agregar los nuevos métodos de acuerdo a las relaciones existentes en cada entidad. Por ejemplo:
+En el paquete `services` se deben agregar las nuevas clases con sus respectivos métodos como se realizó en el paso anterior, con la diferencia que se deben agregar los nuevos métodos de acuerdo a las relaciones existentes en cada entidad. Por ejemplo:
+
 ```java
 @POST
 @Path("{bookId: \\d+}/authors/{authorId: \\d+}")
-public AuthorDTO addAuthor(@PathParam("bookId") Long bookId, @PathParam("authorId") Long authorId) {
-    try {
-        return AuthorConverter.basicEntity2DTO(bookLogic.addAuthor(authorId, bookId));
-    } catch (BusinessLogicException ex) {
-        Logger.getLogger(BookService.class.getName()).log(Level.SEVERE, null, ex);
-        throw new WebApplicationException(ex, 409);
-    }
+public AuthorDTO addAuthors(@PathParam("bookId") Long bookId, @PathParam("authorId") Long authorId) {
+    return AuthorConverter.fullEntity2DTO(bookLogic.addAuthor(bookId, authorId));
 }
 ```
