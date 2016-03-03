@@ -308,7 +308,7 @@ import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 ```
 
 ## Converters
-En el paquete `converters` se deben agregar las nuevas clases como se hizo en el paso anterior, con la diferencia que ahora se deben agregar las relaciones a los respectivos métodos. Para convertir DTO de otras entidades se debe usar su respectivo *converter*. Por ejemplo, este sería el método para convertir todo un BookDTO a un BookEntity:
+En el paquete `converters` se deben agregar las nuevas clases como se hizo en el paso anterior, con la diferencia que ahora se deben agregar las relaciones a los respectivos métodos. Para convertir DTO de otras entidades se debe usar su respectivo *converter*. Por ejemplo, este sería el método `fullDTO2Entity` para convertir todo un BookDTO a un BookEntity, haciendo uso de `basicDTO2Entity` que convierte todos los atributos a excepción de las colecciones:
 
 ```java
 private static BookEntity basicDTO2Entity(BookDTO dto) {
@@ -340,7 +340,17 @@ public static BookEntity fullDTO2Entity(BookDTO dto) {
 ```
 
 ## Servicios
-En el paquete `services` se deben agregar las nuevas clases con sus respectivos métodos como se realizó en el paso anterior, con la diferencia que se deben agregar los nuevos métodos de acuerdo a las relaciones existentes en cada entidad. Por ejemplo:
+En el paquete `services` se deben agregar las nuevas clases con sus respectivos métodos como se realizó en el paso anterior, con la diferencia que se deben agregar los nuevos métodos de acuerdo a las relaciones existentes en cada entidad. Para estas relaciones se debe armar la *URI* con el siguiente formato (se usa como ejemplo la entidad *book* y su relación con *author*):
+
+Método|URI|Descripción
+:--:|:--:|:--:
+**GET**|`{bookId: \\d+}/authors`| Consulta todos los *author* asociados a un *book*
+**GET**|`{bookId: \\d+}/authors/{authorId: \\d+}`|Consulta un *author* asociado a un *book*
+**POST**|`{bookId: \\d+}/authors/{authorId: \\d+}`|Asocia un *author* ya existente a un *book*
+**PUT**|`{bookId: \\d+}/authors`|Remplaza la colección de *author* asociada a un *book*
+**DELETE**|`{bookId: \\d+}/authors/{authorId: \\d+}`|Desasocia un *author* de un *book*
+
+En estos recursos se debe implementar un llamado al método del API de lógica creado para la funcionalidad correspondiente. por ejemplo, el método para asociar un *author* a un *book* quedaría así:
 
 ```java
 @POST
