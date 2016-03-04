@@ -9,14 +9,14 @@
     - [EJBExceptionMapper](#ejbexceptionmapper)
     - [WebApplicationExceptionMapper](#webapplicationexceptionmapper)
 
-Ahora haremos la implementación de los servicios RESTful con JAX-RS utilizando una implementación llamada Jersey. Estos servicios serán los encargados de recibir peticiones HTTP por parte del frontend, e invocar los métodos de la capa lógica que realicen la tarea requerida.
+Ahora haremos la implementación de los servicios RESTful con JAX-RS utilizando JAX-RS. Estos servicios serán los encargados de recibir peticiones HTTP por parte del frontend, e invocar los métodos de la capa lógica que realicen la tarea requerida.
 
 > Se debe evitar al máximo incluir lógica de negocio en estos servicios. La lógica de negocio debe implementarse en el proyecto de lógica que crearemos más adelante. En el API RESTful debe tenerse únicamente validaciones correspondientes a la capa web (información de autenticación, autorización, acceso a parámetros de la petición o construcción de la respuesta).
 
-## Configuración  para inyección de dependencias
-### Configuración  del Pom.xml
+## Configuración para inyección de dependencias
+### Configuración del Pom.xml
 
-En el archivo Pom.xml del proyecto web debe agregar la siguiente configuración: 
+En el archivo Pom.xml del proyecto web debe agregar la siguiente configuración:
 ```xml
            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -51,70 +51,44 @@ El archivo tendrá la siguiente estructura:
 
 ## Configuración servicios REST
 
-Para poder utilizar Jersey (la implementación de JAX-RS), es necesario incluir la dependencia a éste en el POM. Esto se hace añadiendo las dependencias al POM del proyecto web:
-
-- `jersey-bom`: Se añade esta dependencia a `dependencyManagement`, la cual permitirá obtener las dependencias compatibles con la versión especificada.
-- `jersey-container-servlet`: Dependencia de Jersey. En este caso no es necesario definir la versión ya que la dependencia anterior la especifica.
+Para poder utilizar JAX-RS en Glassfish, es necesario incluir la dependencia a éste en el POM. Esto se hace añadiendo las dependencias al POM del proyecto web:
 
 ```xml
-<dependencyManagement>
-  <dependencies>
-    <dependency>
-      <groupId>org.glassfish.jersey</groupId>
-      <artifactId>jersey-bom</artifactId>
-      <version>2.22.1</version>
-      <type>pom</type>
-      <scope>import</scope>
-    </dependency>
-  </dependencies>
-</dependencyManagement>
-
 <dependencies>
     <dependency>
-        <groupId>org.glassfish.jersey.containers</groupId>
-        <artifactId>jersey-container-servlet</artifactId>
+        <groupId>javax.ws.rs</groupId>
+        <artifactId>javax.ws.rs-api</artifactId>
+        <version>2.0.1</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
 ```
 
-Ahora tenemos acceso al API de Jersey. 
+Ahora tenemos acceso al API de JAX-RS.
 
-Ahora para crear servicios REST, es necesario configurar la aplicación de manera que sepa en qué ruta publicarlos. Para esto, es necesario crear un nuevo paquete `co.edu.uniandes.csw.bookstore.services` (dentro del forder `src/main/java`) y dentro de etse paquete, crear una clase Java, la cual llamaremos `RestConfig`. Esta clase tendrá  la anotación `@ApplicationPath`. 
+Ahora para crear servicios REST, es necesario configurar la aplicación de manera que sepa en qué ruta publicarlos. Para esto, es necesario crear un nuevo paquete `co.edu.uniandes.csw.bookstore.services` (dentro del forder `src/main/java`) y dentro de etse paquete, crear una clase Java, la cual llamaremos `RestConfig`. Esta clase tendrá  la anotación `@ApplicationPath`.
 
-Esta clase será la encargada de:
-
-- Definir la ruta donde se exponen los servicios REST. En este caso la ruta será `bookstore-web/api`
-- Definir qué servicios exponer: serán todos los servicios que se encuentren en el paquete  `co.edu.uniandes.csw.bookstore.services`
-- Definir los filtros a utilizar (como por ejemplo LoggingFilter para mostrar las peticiones en los log) (en este ejemplo no tenemos)
-- Definir los provider a utilizar (Los provider son interceptores que permiten realizar tareas al recibir o responder una petición). Para este ejemplo los providers se explican más adelante. Entre estos están los providers que manejarán las Excepciones. 
+Esta clase será la encargada de definir la ruta donde se exponen los servicios REST. En este caso la ruta será `bookstore-web/api`
 
 La clase quedará implementada de la siguiente manera:
 
 ```java
-package co.edu.uniandes.csw.bookstore.services;
+package co.edu.uniandes.csw.bookstore.resources;
 
-import org.glassfish.jersey.server.ResourceConfig;
 import javax.ws.rs.ApplicationPath;
+import javax.ws.rs.core.Application;
 
 @ApplicationPath("api")
-public class RestConfig extends ResourceConfig {
-
-    public RestConfig() {
-        packages("co.edu.uniandes.csw.bookstore.services");
-        packages("co.edu.uniandes.csw.bookstore.providers");
-    }
-}
+public class RestConfig extends Application {}
 ```
 [Ir API REST](https://github.com/Uniandes-isis2603-201520/ejemplo-book/wiki/Backend-Paso-1#api-restful)
 
 ## Data Transfer Objects DTOs
-
 Cuando se desarrolla un API REST, es importante diferenciar la representación del recurso de cualquier estructura de datos al interior de la aplicación.
 
 Por ejemplo, en una aplicación financiera podría crearse un servicio que reciba los datos de un préstamo que desea el usuario y el sistema responda las cuotas que debe pagar. Esta es información que no se encuentra en base de datos (sino que es un resultado de un cálculo) y la respuesta tiene una estructura diferente. Por esta razón se crean los DTO, los cuales definen la estructura de los datos a transmitir por el API REST.
 
-En esta implementación, los DTO son POJO (Plain Old Java Object). Estas clases deben tener la anotación `@XmlRootElement` para que estos puedan ser serializados y transmitidos por la red utilizando una librería llamada JAX-B que viene con Jersey.  Esta anotación permite serializar y deserializar los POJO a XML o a JSON. Para crear el DTO correspondiente con Book, se debe crear primero el paquete `co.edu.uniandes.csw.bookstore.dtos` y dentro de este la clase `BookDTO`. Esta clase debe contener los atributos que tendrán los objetos que se transmitirán por la red en formato JSON. A continuación la clase completa: 
+En esta implementación, los DTO son POJO (Plain Old Java Object). Estas clases deben tener la anotación `@XmlRootElement` para que estos puedan ser serializados y transmitidos por la red utilizando una librería llamada JAX-B.  Esta anotación permite serializar y deserializar los POJO a XML o a JSON. Para crear el DTO correspondiente con Book, se debe crear primero el paquete `co.edu.uniandes.csw.bookstore.dtos` y dentro de este la clase `BookDTO`. Esta clase debe contener los atributos que tendrán los objetos que se transmitirán por la red en formato JSON. A continuación la clase completa:
 
 ```java
 package co.edu.uniandes.csw.bookstore.dtos;
@@ -206,7 +180,7 @@ public class BookResource{
 - `@Consumes`: Define el tipo de dato que recibirá. Se establece el formato JSON
 - `@Produces`: Define el tipo de dato que responderá. Se establece el formato JSON
 
-Adicionalmente, Jersey provee otras anotaciones que mapean métodos HTTP a métodos Java, con el fin de poder realizar diferentes acciones dependiendo del método HTTP. Entre estas anotaciones están `@GET`, `@POST`, `@PUT` y `@DELETE`. En el siguiente ejemplo está la firma del método `getBook`, el cual debe retornar una instancia de Book a partir de un ID:
+Adicionalmente, JAX-RS provee otras anotaciones que mapean métodos HTTP a métodos Java, con el fin de poder realizar diferentes acciones dependiendo del método HTTP. Entre estas anotaciones están `@GET`, `@POST`, `@PUT` y `@DELETE`. En el siguiente ejemplo está la firma del método `getBook`, el cual debe retornar una instancia de Book a partir de un ID:
 ```java
     @GET
     public List<BookDTO> getBook() {
@@ -240,12 +214,12 @@ Adicionalmente, Jersey provee otras anotaciones que mapean métodos HTTP a méto
 > El método recibe un DTO que, como se mencionó anteriormente, puede serializarse y deserializarse gracias a JAX-B
 
 ## Providers
-Hay ocasiones en las que necesitamos realizar tareas que apliquen para todas las peticiones (o un subconjunto de estas) y no queremos repetir la implementación en cada recurso. Para estos escenarios Jersey provee los **Provider**. Estos permiten crear "filtros" para los recursos REST, de manera que podamos modificar la solicitud o la respuesta. Existen dos tipos de Provider:
+Hay ocasiones en las que necesitamos realizar tareas que apliquen para todas las peticiones (o un subconjunto de estas) y no queremos repetir la implementación en cada recurso. Para estos escenarios JAX-RS provee los **Provider**. Estos permiten crear "filtros" para los recursos REST, de manera que podamos modificar la solicitud o la respuesta. Existen dos tipos de Provider:
 
 - **Filter:** Permite modificar la solicitud o la respuesta. Estos deben implementar la interfaz `ContainerRequestFilter` o `ContainerResponseFilter`.
 - **ExceptionMapper:** Permite capturar una excepción y modificar la respuesta cuando esto suceda. Estos deben implementar la interfaz `ExceptionMapper<T>`, donde T es la excepción a capturar.
 
-> **IMPORTANTE:** Jersey ofrece la opción de *NameBinding*, lo cual permite que los provider solo se ejecuten para ciertos recursos. Esto se logra creando una anotación que debe estar tanto en el provider como en el recurso en el cual debe aplicarse. En caso de haber varias anotaciones, se requiere que el recurso que necesite su aplicación tenga al menos todas las que tiene el provider. Para mayor información ver la [documentación](https://jersey.java.net/documentation/latest/filters-and-interceptors.html#d0e9988)
+> **IMPORTANTE:** JAX-RS ofrece la opción de *NameBinding*, lo cual permite que los provider solo se ejecuten para ciertos recursos. Esto se logra creando una anotación que debe estar tanto en el provider como en el recurso en el cual debe aplicarse. En caso de haber varias anotaciones, se requiere que el recurso que necesite su aplicación tenga al menos todas las que tiene el provider. Para mayor información ver la [documentación](https://jersey.java.net/documentation/latest/filters-and-interceptors.html#d0e9988)
 >
 > La siguiente anotación se implementa con este propósito:
 >
@@ -265,5 +239,7 @@ Hay ocasiones en las que necesitamos realizar tareas que apliquen para todas las
 Este filtro permite cambiar el estado de la respuesta del servidor de `200` a `201`. Se aplica solo para peticiones POST que crean registros en base de datos. Los recursos que requieran su aplicación deben estar anotados con `@StatusCreated`.
 ### EJBExceptionMapper
 Permite capturar las excepciones de tipo `EJBException` para manipular la respuesta del servidor. La respuesta se transforma a `Error 500` y se envía como cuerpo del mensaje la causa inicial de la excepción.
-### WebApplicationExceptionMapper
-Permite capturar las excepciones de tipo `WebApplicationException` para transformar la respuesta del servidor, la cual ahora lleva en el cuerpo el mensaje de la excepción, manteniendo el código de estado de la misma.
+
+La excepción `EJBException` se lanza automáticamente cuando en un EJB se presenta una excepción de tiempo de ejecución. Estas se encapsulan en `EJBException` por defecto, lo cual facilita la captura de todas las excepciones de la capa lógica con un único *mapper*.
+### BusinessLogicExceptionMapper
+Permite capturar las excepciones de tipo `BusinessLogicExceptionMapper`, las cuales son lanzadas desde la capa lógica. Estas excepciones no son encapsuladas automáticamente dado que no son excepciones de tiempo de ejecución sino de compilación.
