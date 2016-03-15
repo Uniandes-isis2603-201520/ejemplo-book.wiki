@@ -241,5 +241,5 @@ Este filtro permite cambiar el estado de la respuesta del servidor de `200` a `2
 Permite capturar las excepciones de tipo `EJBException` para manipular la respuesta del servidor. La respuesta se transforma a `Error 500` y se envía como cuerpo del mensaje la causa inicial de la excepción.
 
 La excepción `EJBException` se lanza automáticamente cuando en un EJB se presenta una excepción de tiempo de ejecución. Estas se encapsulan en `EJBException` por defecto, lo cual facilita la captura de todas las excepciones de la capa lógica con un único *mapper*.
-### BusinessLogicExceptionMapper
-Permite capturar las excepciones de tipo `BusinessLogicExceptionMapper`, las cuales son lanzadas desde la capa lógica. Estas excepciones no son encapsuladas automáticamente dado que no son excepciones de tiempo de ejecución sino de compilación.
+### WebApplicationExceptionMapper
+Permite capturar las excepciones de tipo `WebApplicationException`, las cuales son lanzadas desde la capa del API REST. Estas excepciones no son encapsuladas automáticamente dado que no son excepciones de tiempo de ejecución sino de compilación.
