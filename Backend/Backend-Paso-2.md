@@ -195,8 +195,7 @@ Una vez definidos los nuevos métodos para administrar las relaciones, debemos c
 > **Importante tener en cuenta quién es el dueño de la relación** para la implementación de la lógica. JPA solo tiene en cuenta los cambios realizados al dueño de la relación.
 
 > Por ejemplo, la implementación en `BookLogic` para el método `replaceAuthors` es sencilla, ya que basta con remplazar la lista asignada por una lista nueva:
-
-> ```java
+```java
 @Override
 public List<AuthorEntity> replaceAuthors(Long bookId, List<AuthorEntity> list) {
     BookEntity bookEntity = persistence.find(bookId);
@@ -206,8 +205,7 @@ public List<AuthorEntity> replaceAuthors(Long bookId, List<AuthorEntity> list) {
 ```
 
 > Sin embargo, el método `replaceBooks` en `AuthorEntity` (que realiza la misma tarea para el inverso de la relación) debe recorrer la lista de nuevos *book*, y validar uno por uno si debe añadir o quitar el *author* actual del libro que se está iterando:
-
-> ```java
+```java
 @Override
 public List<BookEntity> replaceBooks(Long authorId, List<BookEntity> list) {
     AuthorEntity authorEntity = persistence.find(authorId);
@@ -237,13 +235,11 @@ Por ejemplo, en la clase `BookDTO` agregamos las relaciones a las demás clases 
 ```java
 private EditorialDTO editorial;
 
-// Las siguientes colecciones se inicializar para que nunca sean nulas
-private List<AuthorDTO> authors = new ArrayList<>();
-private List<ReviewDTO> reviews = new ArrayList<>();
+private List<ReviewDTO> reviews = new ArrayList<>(); // Se inicializa como lista vacía
 ```
 
 ### Configuración de fechas en DTOs
-JAX-B no tiene implementado un método para serializar y deserializar fechas (específicamente `java.util.Date`. Por esta razón, es necesario implementar un *adapter* que le indique cómo hacer esta tarea.
+JAX-B no tiene implementado un método para serializar y deserializar fechas (específicamente `java.util.Date`). Por esta razón, es necesario implementar un *adapter* que le indique cómo hacer esta tarea.
 
 Primero debemos crear una clase que herede de `XmlAdapter<String, Date>` y sobreescribir los métodos `marshall` y `unmarshall`, los cuales se encargar de serializar y deserializar respectivamente. Dentro de cada uno de estos métodos debemos incluir la lógica para realizar la conversión entre los dos tipos.
 
@@ -330,7 +326,6 @@ private static BookEntity basicDTO2Entity(BookDTO dto) {
 public static BookEntity fullDTO2Entity(BookDTO dto) {
     if (dto != null) {
         BookEntity entity = basicDTO2Entity(dto);
-        entity.setAuthors(AuthorConverter.listDTO2Entity(dto.getAuthors()));
         entity.setReviews(ReviewConverter.childListDTO2Entity(dto.getReviews(), entity));
         return entity;
     } else {
