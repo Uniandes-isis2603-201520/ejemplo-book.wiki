@@ -7,16 +7,13 @@
   - [Converters](#converters)
   - [Inyección de la lógica en API REST](#inyección-de-la-lógica-en-api-rest)
 
-Los pasos anteriores nos permitieron la creación de servicios REST, sin embargo, hasta ahora no realizar ninguna tarea. En este paso crearemos un API que nos permita acceder a los métodos expuestos por la capa lógica.
-
-Para poder definir el API de la lógica es necesario crear las clases que representarán los datos que reciben y envían. Estos datos son entidades de JPA, que representan registros de la base de datos. Una vez creados, definiremos las interfaces que expondrán los métodos de la lógica.
 
 ## Creación del proyecto bookstore-logic
-Dado que los servicios deben estar desacoplados de la lógica, crearemos una capa adicional que nos permita definir un API al cual tendrá acceso los servicios REST, independiente de la implementación de estos. Para esto, en Netbeans escogemos la opción de crear un nuevo proyecto, cuya categoría es `Maven`, el tipo de proyecto es `Java Application` y su nombre será `bookstore-logic`. Una vez se cree, lo añadiremos a los módulos del proyecto padre haciendo clic derecho en `Modules` y seleccionando la opción `Add Existing Module...`
+Dado que los servicios REST deben estar desacoplados de la lógica, crearemos una capa adicional que nos permita definir un API al cual tendrán acceso los servicios REST. Esta capa adicional la vamos a crear en un nuevo proyecto; para esto, en Netbeans escogemos la opción de crear un nuevo proyecto, cuya categoría es `Maven`, el tipo de proyecto es `Java Application` y su nombre será `bookstore-logic`. Una vez se cree, lo añadiremos a los módulos del proyecto padre haciendo clic derecho en `Modules` y seleccionando la opción `Add Existing Module...`
 
 > Se puede unir ambos pasos haciendo clic derecho en `Modules` y seleccionando la opción `Create New Module...`
 
-Después de esto, es necesario añadir las dependencias a utilizar en este proyecto:
+Después de esto, es necesario añadir las dependencias que requiere  este proyecto:
 
 ```xml
 <dependency>
@@ -41,11 +38,10 @@ Después de esto, es necesario añadir las dependencias a utilizar en este proye
 - `javaee-api`: API de Java Enterprise.
 - `crud-utils`: Librería de utilidades de Uniandes.
 
-También es necesario cambiar el archivo POM.xml del proyecto padre para que contenga el nuevo proyecto de lógica:
 
 ### Configuración POM del proyecto padre
-
-En el POM padre se debe agregar un repositorio en donde se encuentran diferentes librerías creadas en Uniandes que se usarán en los proyectos. Despues de esto debería quedar con la siguiente estructura:
+Es necesario cambiar el archivo POM.xml del proyecto padre para que contenga el nuevo proyecto de lógica:
+En el POM padre se debe agregar un repositorio en donde se encuentran diferentes librerías creadas en Uniandes que se usarán en los proyectos. Después de esto debería quedar con la siguiente estructura:
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -74,7 +70,7 @@ En el POM padre se debe agregar un repositorio en donde se encuentran diferentes
 ## Configuración de persistencia
 
 ### Creación de glassfish-resources.xml
-Una aplicación JEE necesita recursos para su funcionamiento como la conexción ala base de datos. Para que Glassfish los pueda crear automáticamente en su despliegue, debemos definirnos en un archivo llamado: `glassfish-resources.xml`. Para la creación de un *pool* de conexiones, se hace mediante el archivo `glassfish-resources.xml`, el cual debe ubicarse en el directorio **WEB-INF**. En nuestro caso, este archivo creará un pool de conexiones y un recurso JNDI para poder accederlo.
+Una aplicación JEE necesita recursos para su funcionamiento como la conexión a la base de datos. Para que Glassfish los pueda crear automáticamente en su despliegue, debemos definirnos en un archivo llamado: `glassfish-resources.xml`. Para la creación de un *pool* de conexiones, se hace mediante el archivo `glassfish-resources.xml`, el cual debe ubicarse en el directorio **WEB-INF**. En nuestro caso, este archivo creará un pool de conexiones y un recurso JNDI para poder accederlo.
 
 Este archivo se debe crear con la siguiente información, que define la configuración para la conexión a base de datos:
 ```xml
@@ -99,7 +95,8 @@ Este archivo debe quedar de la siguiente manera:
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://java.sun.com/xml/ns/javaee"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/beans_1_0.xsd">
+       xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/beans_1_0.xsd"
+       bean-discovery-mode="all">
 </beans>
 ```
 ### Configuración Persistencia
@@ -130,7 +127,7 @@ Finalmente, incluir en el archivo lo siguiente:
 > En este archivo se define que la conexión a base de datos se hará por un recurso JNDI, el cual se puede definir directamente en el contenedor. De esta manera, la base de datos a usar se puede cambiar en el contenedor sin necesidad de modificar código fuente.
 
 ## Entidades
-Las estructuras de datos que manejará el API de la lógica son las entidades. Estas son POJO que permiten realizar un mapeo entre la base de datos y objetos de Java. Para la creación de estas es necesario anotar los POJO con `@Entity`. Con esto, JPA crea la asociación entre las entidades y las tablas de base de datos, facilitando la consulta y modificación de los datos.
+Las estructuras de datos que manejará el API de la lógica son las entidades (Entity). Estas son POJOs que permiten realizar un mapeo entre la base de datos y objetos de Java. Para la creación de éstas es necesario anotar los POJO con `@Entity`. Con esto, JPA crea la asociación entre las entidades y las tablas de base de datos, facilitando la consulta y modificación de los datos.
 
 Estas entidades las guardaremos en un paquete llamado `co.edu.uniandes.csw.bookstore.entities` en el proyecto `bookstore-logic`. El siguiente es un ejemplo de la entidad `BookEntity`:
 
@@ -158,9 +155,9 @@ public class BookEntity extends BaseEntity implements Serializable {
 ```
 
 > **IMPORTANTE**
-> Para poder mapear objetos tipo fecha, JPA necesita que estos atributos se anoten con `@Temporal`, la cual recibe un parámetro tipo `TemporalType` que define si en base de datos se almacena la fecha, la hora, o ambos.
+> Para poder mapear objetos tipo fecha (DATE), JPA necesita que estos atributos se anoten con `@Temporal`, la cual recibe un parámetro tipo `TemporalType` que define si en base de datos se almacena la fecha, la hora, o ambos.
 
-Se puede observar que la clase extiende de `BaseEntity`. Esta es una clase abstracta parte de `crud-utils` que permite heredar los atributos `id` y `name`, al igual que sobreescribe la implementación de los métodos `equals` y `hashcode` para realizar la comparación a través del ID si existe. Se recomienda que todas las entidades hereden de esta clase, ya que ofrece funcionalidad que será usada constantemente en los proyectos.
+Se puede observar que la clase extiende de `BaseEntity`. Esta es una clase abstracta parte de `crud-utils` que permite heredar los atributos `id` y `name`, al igual que sobre escribe la implementación de los métodos `equals` y `hashcode` para realizar la comparación a través del ID si existe. Se recomienda que todas las entidades hereden de esta clase, ya que ofrece funcionalidad que será usada constantemente en los proyectos.
 
 ## Creación de interfaces
 Teniendo las entidades definidas, ya podemos crear las interfaces que expondrán los métodos de la lógica. Para esto, creamos el paquete `co.edu.uniandes.csw.bookstore.api` dentro del proyecto `bookstore-logic`. Dentro de este paquete creamos la interfaz `IBookLogic`.
@@ -196,7 +193,7 @@ Dada la cantidad de datos que se transmiten en los DTO y su similitud con los En
 * **list**: Métodos usados para convertir listas de registros. Estos por dentro usan los métodos **basic**.
 * **child**: Métodos para convertir DTO a entidades cuando son hijas de una relación *composite*.
 
-Los converter se crearán en el proyecto web, en el paquete `co.edu.uniandes.csw.bookstore.converters`. Sin embargo, para teneer acceso a las clases de entidades, es necesario añadir al POM del proyecto web la dependencia al proyecto de lógica:
+Los converter se crearán en el proyecto web, en el paquete `co.edu.uniandes.csw.bookstore.converters`. Sin embargo, para tener acceso a las clases de entidades, es necesario añadir al POM del proyecto web la dependencia al proyecto de lógica:
 
 ```xml
 <dependency>
