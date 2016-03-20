@@ -2,6 +2,7 @@
 # Implementación de Persistencia
   - [Persistencia](#persistencia)
   - [EJBs de lógica](#ejbs-de-lógica)
+
 ## Persistencia
 En el paquete `co.edu.uniandes.csw.bookstore.persistence` crearemos las clases encargadas de realizar las tareas de persistencia, las cuales implementan la funcionalidad para persistir en base de datos a partir de un `EntityManager` de JPA.
 
