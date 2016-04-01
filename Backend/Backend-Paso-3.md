@@ -1,0 +1,87 @@
+# Pruebas unitarias
+Ahora implementaremos las pruebas unitarias para la de persistencia y la capa lógica, con el fin de mantener un control de calidad sobre cada uno de los componentes de las mismas.
+
+## Dependencias
+Para ejecutar las pruebas es necesario añadir las siguientes dependencias al `pom.xml`:
+
+- **JUnit:** *Framework* para implementación de pruebas en Java.
+- **Arquillian:** Plataforma para gestionar el contenedor de las pruebas, facilitando la implementación de las mismas.
+- **Glassfish Embedded:** Servidor de Glassfish embebido.
+- **Arquillian Glassfish Embedded:** Conector que permite a Arquillian manipular Glassfish Embedded.
+- **Podam:** Herramienta de generación de datos aleatorios.
+
+Dado que estas dependencias serán utilizadas tanto en la capa lógica como en la capa de servicios (se verá en un paso posterior), incluiremos las dependencias en el POM del proyecto padre, de manera que sean definidas en un solo lugar y los proyectos de lógica y api hereden esta configuración.
+
+> La dependencia `arquilliam-bom` en `dependencyManagement` permite configurar la versión de Arquillian y de sus dependencias transitivas.
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.jboss.arquillian</groupId>
+            <artifactId>arquillian-bom</artifactId>
+            <version>1.1.11.Final</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+<dependencies>
+    <dependency>
+        <groupId>junit</groupId>
+        <artifactId>junit</artifactId>
+        <version>4.12</version>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.jboss.arquillian.junit</groupId>
+        <artifactId>arquillian-junit-container</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.glassfish.main.extras</groupId>
+        <artifactId>glassfish-embedded-all</artifactId>
+        <version>4.1.1</version>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.jboss.arquillian.container</groupId>
+        <artifactId>arquillian-glassfish-embedded-3.1</artifactId>
+        <version>1.0.0.CR4</version>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>uk.co.jemos.podam</groupId>
+        <artifactId>podam</artifactId>
+        <version>6.0.2.RELEASE</version>
+    </dependency>
+</dependencies>
+```
+
+## Persistencia de pruebas
+Dado que las pruebas van a interactuar con una base de datos, se recomienda crear un archivo `persistence.xml` que le permita acceder a la base de datos que trae por defecto Glassfish Embedded. Para esto, basta con definir el archivo sin el elemento `<jta-data-source>`. Dado que este archivo solo será usado para pruebas, debemos ubicarlo en `src/test/resources/META-INF`.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+    <persistence-unit name="BookStorePU" transaction-type="JTA">
+        <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+        <shared-cache-mode>NONE</shared-cache-mode>
+        <properties>
+            <property name="eclipselink.ddl-generation" value="drop-and-create-tables"/>
+            <property name="eclipselink.logging.level" value="WARNING"/>
+        </properties>
+    </persistence-unit>
+</persistence>
+```
+
+## Generación de datos
+Para la generación de los datos de las pruebas se usará [Podam][podam]. Esta herramienta permite crear datos aleatorios para POJOs. Por defecto, Podam sabe generar datos aleatorios para algunos tipos de dato como `String`, `Integer`, entre otros. Sin embargo, para tipos más específicos como `Date` es necesario indicarle cómo generar los datos a través de **Estrategias**.
+
+En el caso de nuestra aplicación, las fechas en base de datos se guardan sin hora (debido al uso de `@Temporal(TemporalType.DATE)`), además que Derby (el motor que usamos por defecto) tiene una fecha máxima de `9999/12/12`, razón por la cual se creó la estrategia `co.edu.uniandes.csw.crud.api.podam.strategy.DateStrategy`.
+
+Para usar esta estrategia basta con anotar el atributo de tipo `Date` con `@PodamStrategyValue(DateStrategy.class)`. De esta manera, Podam la usara para ese atributo específico.
+
+## Pruebas
+
+[podam]: https://github.com/mtedone/podam "Podam"
