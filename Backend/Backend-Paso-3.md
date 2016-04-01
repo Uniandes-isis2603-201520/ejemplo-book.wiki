@@ -83,5 +83,39 @@ En el caso de nuestra aplicación, las fechas en base de datos se guardan sin ho
 Para usar esta estrategia basta con anotar el atributo de tipo `Date` con `@PodamStrategyValue(DateStrategy.class)`. De esta manera, Podam la usara para ese atributo específico.
 
 ## Pruebas
+Las pruebas unitarias a implementar para la capa lógica y la capa de persistencia tienen los siguientes elementos en común:
 
+- Se crea un despliegue independiente en Glassfish embedido, en el cual se ejecutarán las pruebas. De esta manera se asegura que las pruebas utilizan únicamente aquellas clases o paquetes que se añaden explícitamente.
+- Los métodos de prueba se ejecutan dentro de dicho contenedor independiente, para tener acceso al mismo contexto del contenedor. Con esto se puede preparar el ambiente antes de la ejecución de las pruebas, por ejemplo, para definir los datos iniciales en la base de datos de pruebas.
+
+## Creación de archivo de pruebas
+Para crear una nueva prueba se debe crear un nuevo archivo de JUnit:
+
+- Clic derecho en el proyecto `bookstore-logic`
+- Seleccionar el menú `New > Other...`
+- En la categoría **Unit Tests** seleccionar la opción **JUnit Test**
+- Escoger un nombre y ubicación para el archivo
+
+Para ejecutar las pruebas con arquillian es necesario:
+
+- Anotar la clase con `@RunWith(Arquillian.class)`. Esto indica a JUnit que las pruebas debe ejecutarlas Arquillian
+- Crear un método `public static` y anotado con `@Deployment`. Esto indica a Arquillian que este método es el que crea el paquete a desplegar en el contenedor de pruebas (en este caso Glassfish Embedded). El objeto retornado debe retornar una instancia de  `org.jboss.shrinkwrap.api.Archive<>` o sus subclases, la cual empaqueta únicamente las clases necesarias para la ejecución de las pruebas.
+
+Por ejemplo, la clase `BookPersistenceTest` tiene la siguiente configuración:
+
+```java
+@RunWith(Arquillian.class)
+public class BookPersistenceTest {
+
+    @Deployment
+    public static JavaArchive createDeployment() {
+        return ShrinkWrap.create(JavaArchive.class)
+                .addPackage(BookEntity.class.getPackage())
+                .addPackage(BookPersistence.class.getPackage())
+                .addAsManifestResource("META-INF/persistence.xml", "persistence.xml")
+                .addAsManifestResource("META-INF/beans.xml", "beans.xml");
+    }
+}
+```
+ 
 [podam]: https://github.com/mtedone/podam "Podam"
