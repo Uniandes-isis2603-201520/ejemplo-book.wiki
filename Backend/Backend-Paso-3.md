@@ -99,7 +99,7 @@ Para crear una nueva prueba se debe crear un nuevo archivo de JUnit:
 Para ejecutar las pruebas con arquillian es necesario:
 
 - Anotar la clase con `@RunWith(Arquillian.class)`. Esto indica a JUnit que las pruebas debe ejecutarlas Arquillian
-- Crear un método `public static` y anotado con `@Deployment`. Esto indica a Arquillian que este método es el que crea el paquete a desplegar en el contenedor de pruebas (en este caso Glassfish Embedded). El objeto retornado debe retornar una instancia de  `org.jboss.shrinkwrap.api.Archive<>` o sus subclases, la cual empaqueta únicamente las clases necesarias para la ejecución de las pruebas.
+- Crear un método `public static` y anotado con `@Deployment`. Esto indica a Arquillian que este método es el que crea el paquete a desplegar en el contenedor de pruebas (en este caso Glassfish Embedded). El objeto retornado debe retornar una instancia de  `org.jboss.shrinkwrap.api.Archive<>` o sus subclases, la cual empaqueta únicamente las clases necesarias para la ejecución de las pruebas. Adicionalmente se debe agregar todos los archivos de configuración necesarios. En este caso el persistence.xml donde se configura la unidad de persistencia y el beans.xml dado que hay inyección de dependencias.
 
 Por ejemplo, la clase `BookPersistenceTest` tiene la siguiente configuración:
 
@@ -117,5 +117,71 @@ public class BookPersistenceTest {
     }
 }
 ```
+
+## Configuración y creación de los datos de prueba
+Utilizamos la anotación `@Before` sobre un método `configTest` que se ejecutará antes de cada una de las pruebas. Este método borra la base de datos y luego, utilizando Podam, crea tres registros en la base de datos que serán utilizados en varias de las pruebas. .
+
+```java
+@Inject
+UserTransaction utx;
+
+@Before
+public void configTest() {
+    try {
+        utx.begin();
+        clearData();
+        insertData();
+        utx.commit();
+    } catch (Exception e) {
+        e.printStackTrace();
+        try {
+            utx.rollback();
+        } catch (Exception e1) {
+            e1.printStackTrace();
+        }
+    }
+}
+```
+
+Los métodos `clearData()` e `insertData()` se muestran a continuación. Note que los valores de los datos de prueba se construyen con Podam.
+
+```java
+private void clearData() {
+    em.createQuery("delete from BookEntity").executeUpdate();
+}
+
+private List<BookEntity> data = new ArrayList<>();
+
+private void insertData() {
+    for (int i = 0; i < 3; i++) {
+        BookEntity entity = factory.manufacturePojo(BookEntity.class);
+        em.persist(entity);
+        data.add(entity);
+    }
+}
+``` 
+## Creación de una prueba
+Cada una de las pruebas debe estar en un método independiente que está anotado con `@Test` y tener al menos una invocación a `Assert`.
+El siguente fragmento muestra la estructura del método `BookPersistence.create`. Primero hay una creación de datos, luego la invocación al método que se va aprobar y luego la comparación utilizando un manejador de persistencia distinto (no un método de los que se está probando).
+
+```java
+@Test
+public void createBookTest() {
+    BookEntity newEntity = factory.manufacturePojo(BookEntity.class);
+    BookEntity result = bookPersistence.create(newEntity);
+
+    Assert.assertNotNull(result);
+
+    BookEntity entity = em.find(BookEntity.class, result.getId());
+
+    Assert.assertEquals(newEntity.getName(), entity.getName());
+    Assert.assertEquals(newEntity.getIsbn(), entity.getIsbn());
+    Assert.assertEquals(newEntity.getImage(), entity.getImage());
+    Assert.assertEquals(newEntity.getDescription(), entity.getDescription());
+    Assert.assertEquals(newEntity.getPublishDate(), entity.getPublishDate());
+}
+```
+
+Los demás métodos siguen una estructura parecida y pueden verse en el archivo `BookPersistence.java`.
  
 [podam]: https://github.com/mtedone/podam "Podam"
