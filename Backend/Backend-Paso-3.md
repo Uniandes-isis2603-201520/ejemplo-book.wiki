@@ -159,7 +159,7 @@ private void insertData() {
         data.add(entity);
     }
 }
-``` 
+```
 ## Creación de una prueba
 Cada una de las pruebas debe estar en un método independiente que está anotado con `@Test` y tener al menos una invocación a `Assert`.
 El siguente fragmento muestra la estructura del método `BookPersistence.create`. Primero hay una creación de datos, luego la invocación al método que se va aprobar y luego la comparación utilizando un manejador de persistencia distinto (no un método de los que se está probando).
@@ -183,5 +183,7 @@ public void createBookTest() {
 ```
 
 Los demás métodos siguen una estructura parecida y pueden verse en el archivo `BookPersistence.java`.
- 
+
 [podam]: https://github.com/mtedone/podam "Podam"
+
+> Las pruebas de lógica y persistencia se crean con la misma estructura, y solo se diferencian en la capa que evaluan. Las pruebas de persistencia inyectan los *bean* de persistencia para verificar sus métodos, mientras que las pruebas de lógica inyectan los *bean* de lógica para probar los métodos de estos (los cuales también afectan relaciones entre las clases). de igual manera, se debe revisar atentamente que el método de *deployment* de cada prueba contenga los archivos necesarios para su ejecución.
