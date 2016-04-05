@@ -1,5 +1,5 @@
 # Pruebas unitarias (rama pasob3)
-Ahora implementaremos las pruebas unitarias para la de persistencia y la capa lógica, con el fin de mantener un control de calidad sobre cada uno de los componentes de las mismas.
+Ahora implementaremos las pruebas unitarias para la capa de persistencia y la capa lógica, con el fin de mantener un control de calidad sobre cada uno de los componentes de las mismas.
 
 ## Dependencias
 Para ejecutar las pruebas es necesario añadir las siguientes dependencias al `pom.xml`:
