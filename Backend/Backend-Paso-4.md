@@ -1,10 +1,10 @@
 # Pruebas del API REST
-El API REST es el punto de contacto con el cliente web. Este define el contrato con el cual se van a comunicar y las precondiciones necesarias para su uso. Por esta razón es de gran importancia asegurarse que los cambios al interior de la aplicación no impacten deliberadamente la funcionalidad acordada a través del API. Para esto se crean las pruebas de integración, en las que se valida con pruebas de caja negra que los recursos REST funcionen correctamente.
+El API REST es el punto de contacto con el cliente web. El API define el contrato con el cual los clientes van a utilizar el backend de la aplicación.  Por esta razón es de gran importancia asegurarse que los cambios al interior de la aplicación no impacten deliberadamente la funcionalidad acordada a través del API. Para esto se crean las pruebas de integración, en las que se valida con pruebas de _caja negra_ que los recursos REST funcionen correctamente.
 
 ## Configuración de dependencias
 Para poder usar las pruebas de integración aprovecharemos las dependencias de Arquillian implementadas en el paso anterior en el POM del proyecto padre. Sin embargo, se necesitamos unas herramientas extra para las pruebas de integración:
 
-- **ShrinkWrap Resolver:** Permite resolver dependencias usando identificadores de Maven. De esta manera evitamos agregar uno por uno los archivos de las dependencias.
+- **ShrinkWrap Resolver:** Permite resolver dependencias usando identificadores de Maven. De esta manera evitamos agregar uno por uno los archivos de las dependencias y podemos agragar un jar completo, en este caso, el jar de la lógica. 
 - **Maven Failsafe Plugin:** Este plugin es el encargado de ejecutar las pruebas de integración.
 
 Estas dependencias se agregar al POM del proyecto *web*:
