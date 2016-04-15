@@ -1,10 +1,18 @@
 # Pruebas funcionales
+La interfaz de usuario es el medio por el cual el usuario final accederá la aplicación, por lo cual se debe asegurar en todo momento que esta funcione correctamente. Para lograr esto se implementan las pruebas funcionales, las cuales permiten automatizar el proceso de interacción con el navegador, asegurando que los escenarios probados se mantengan disponibles. Para estas pruebas se hace uso de **Selenium**, una herramienta que permite controlar el navegador a partir de código.
 
+## Dependencias
+Para implementar estas pruebas usaremos:
+
+- **Arquillian Drone:** Extensión de Arquillian que permite inyectar una instancia de Selenium sin necesidad de configuración extensiva.
+- **Arquillian Graphene:** Extensión de Arquillian que ofrece anotaciones que permiten encontrar elementos web, crear abstracciones de páginas y darle mejor estructura a las pruebas funcionales.
+
+Para poder usar estas extensiones debemos añadir lo siguiente al POM del proyecto web:
 
 ```xml
 <dependencyManagement>
     <dependencies>
-        <!-- ... -->
+        <!-- Manejo de dependencias de Arquillian Drone -->
         <dependency>
             <groupId>org.jboss.arquillian.extension</groupId>
             <artifactId>arquillian-drone-bom</artifactId>
@@ -12,6 +20,7 @@
             <type>pom</type>
             <scope>import</scope>
         </dependency>
+        <!-- Manejo de dependencias de Selenium -->
         <dependency>
             <groupId>org.jboss.arquillian.selenium</groupId>
             <artifactId>selenium-bom</artifactId>
@@ -22,7 +31,7 @@
     </dependencies>
 </dependencyManagement>
 <dependencies>
-    <!-- ... -->
+    <!-- Dependencia a Graphene -->
     <dependency>
         <groupId>org.jboss.arquillian.graphene</groupId>
         <artifactId>graphene-webdriver</artifactId>
@@ -44,11 +53,11 @@ Es necesario crear el archivo `src/test/resources/arquillian.xml` para especific
     <extension qualifier="webdriver">
         <property name="browser">firefox</property>
     </extension>
-</arquillian> 
+</arquillian>
 ```
 
 ## Creación de páginas abstractas
-Arquillian Graphene nos permite abstraer comportamiento de las diferentes páginas de la aplicación en clases Java. De esta manera podemos reutilizar comportamiento 
+Arquillian Graphene nos permite abstraer comportamiento de las diferentes páginas de la aplicación en clases Java. De esta manera podemos reutilizar comportamiento. Por ejemplo, en el siguiente fragmento de código abstraemos los elementos importantes de la interfaz de editoriales a través de las anotaciones `@FindBy`. Adicionalmente, creamos métodos públicos que permiten interactuar con estos elementos para completar procesos como crear una editorial.
 
 ```java
 package co.edu.uniandes.csw.bookstore.selenium.pages;
@@ -121,11 +130,19 @@ public class EditorialPage {
 ```
 
 ### Creación de pruebas
+Habiendo definido las páginas abstractas, es hora de crear los archivos de prueba. Estos deben tener como nombre `**IT.java`, `IT**.java` o `**ITCase.java` para que la extensión **Failsafe** de maven los tenga en cuenta.
+
+En estos archivos, como en las pruebas anteriores, creamos un método anotado con `@Deployment` que crea el paquete a desplegar en Glassfish Embedded. También es necesario usar la anotación `@ArquillianResource` para saber la dirección en la cual se desplegó la aplicación, tal como se hizo en las pruebas REST.
+
+Un aspecto adicional que tienen las pruebas funcionales es el uso de la anotación `@Drone` para la inyección del WebDriver (controlador de Selenium). De esta manera, Arquillian se encarga de la creación de esta instancia, teniendo en cuenta el navegador configurado en `arquillian.xml`.
+
+Finalmente, en las pruebas hacemos uso de las páginas abstractas creadas para validar que la interfaz cumpla con
 
 ```java
 @RunWith(Arquillian.class)
 public class EditorialIT {
 
+    // testable = false evita que las pruebas se ejecuten en el contenedor
     @Deployment(testable = false)
     public static WebArchive createDeployment() {
         return ShrinkWrap.create(WebArchive.class)
@@ -146,6 +163,7 @@ public class EditorialIT {
                 .addAsWebInfResource(new File("src/main/webapp/WEB-INF/beans.xml"))
                 // El archivo web.xml es necesario para el despliegue de los servlets
                 .setWebXML(new File("src/main/webapp/WEB-INF/web.xml"))
+                // Inclusión de archivos web como *.html *.js y *.css
                 .merge(ShrinkWrap.create(GenericArchive.class).as(ExplodedImporter.class)
                         .importDirectory("src/main/webapp").as(GenericArchive.class), "/");
     }
@@ -162,39 +180,28 @@ public class EditorialIT {
     @Before //Navegación a la aplicación desplegada antes de cada prueba
     public void loadPage() throws InterruptedException {
         browser.get(deploymentURL.toExternalForm());
+
+        /* Se hace una pausa de 5 segundos para dar tiempo a que termine la carga
+         * inicial de registros
+         */
         Thread.sleep(5000);
     }
 
     @Test
-    @InSequence(1)
+    @InSequence(1) // Anotación para definir orden de ejecución
     public void createEditorial(@InitialPage EditorialPage editorialPage) {
+        // Generación de datos con PODAM
         EditorialDTO editorial = factory.manufacturePojo(EditorialDTO.class);
-        editorialPage.createEditorial(editorial); //Uso de lógica de páginas abstractas
+
+        //Uso de lógica de páginas abstractas
+        editorialPage.createEditorial(editorial);
+
+        // Validación del resultado de la prueba
         WebElement name1 = browser.findElement(By.id("0-name"));
         Assert.assertTrue(name1.isDisplayed());
         Assert.assertEquals(editorial.getName(), name1.getText());
     }
 
-    @Test
-    @InSequence(2)
-    public void editFirstEditorial(@InitialPage EditorialPage editorialPage) {
-        EditorialDTO editorial = factory.manufacturePojo(EditorialDTO.class);
-        editorialPage.editFirstEditorial(editorial);
-        WebElement name1 = browser.findElement(By.id("0-name"));
-        Assert.assertTrue(name1.isDisplayed());
-        Assert.assertEquals(editorial.getName(), name1.getText());
-    }
-
-    @Test
-    @InSequence(3)
-    public void deleteFirstEditorial(@InitialPage EditorialPage editorialPage) {
-        By rowCssSelector = By.cssSelector("tbody>tr");
-        List<WebElement> editorials = browser.findElements(rowCssSelector);
-        Assert.assertEquals(1, editorials.size());
-        editorialPage.deleteFirstEditorial();
-        editorials = browser.findElements(rowCssSelector);
-
-        Assert.assertTrue(editorials.isEmpty());
-    }
+    // ...
 }
 ```
